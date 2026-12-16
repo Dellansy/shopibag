@@ -1,14 +1,39 @@
-# ShopiBag 3.4 🐝
+# ShopiBag 3.3 – Tresor-Import, PDF & Teilen 🐝
 
-Lokale React-PWA für Kundenkarten, Coupons, Gutscheine und einen separaten Passwort-Tresor. Die Kartenverwaltung und der Tresor sind nur im Standalone-Modus verfügbar. Dies ist eine UI-Sperre, keine Zugriffskontrolle auf Browserspeicherebene.
+Kostenlose lokale React-PWA für Kundenkarten, Coupons, Gutscheine und einen separaten verschlüsselten Passwort-Tresor. Diese Version erweitert die bisherige 3.1 um Kartenauswahl, PDF-Transfer und einen Android-Share-Target.
 
-## Upgrade auf GitHub Pages
+## GitHub Pages aktualisieren
 
-Vor dem Update die Karten in deiner bisherigen ShopiBag-Version unter Profil → Datensicherung exportieren. Entpacke die ZIP und überschreibe die gleichnamigen Dateien im bisherigen Repository, einschließlich `src/`, `public/`, `scripts/` und `package.json`. Die vorhandene `.github/workflows/deploy.yml` und den bisherigen Repository-Namen beibehalten. Der bisherige Workflow mit `npm install` und `npm run build` funktioniert grundsätzlich weiter. Wenn du inzwischen `npm ci` nutzt, musst du zuerst eine aktualisierte `package-lock.json` erzeugen und committen.
+1. Bestehende Karten vorsichtshalber exportieren; Tresor bei Bedarf separat verschlüsselt sichern.
+2. ZIP entpacken und alle Projektdateien (`src/`, `public/`, `scripts/`, `package.json`) im **bisherigen** Repository überschreiben. `.github/workflows/deploy.yml` und Repository-Namen unverändert lassen. Der Workflow mit `npm install` und `npm run build` funktioniert weiterhin; keine neuen npm-Abhängigkeiten.
+3. Commit, unter Actions auf grünen Build prüfen. App online schließen und erneut öffnen (ggf. erneut nach Service-Worker-Update). Manifest-Änderungen werden bei bereits installierten Android-PWAs möglicherweise erst verzögert übernommen. Nicht deinstallieren oder Website-Daten löschen: lokale Karten und Tresor könnten dadurch verloren gehen.
+4. Datenbank `shopibag-local`, Schema 1 und lokale Einstellungen/Tresor bleiben unverändert. Kein Backend nötig.
 
-Nach erfolgreichem Deployment die App vollständig schließen und wieder öffnen (gegebenenfalls zweimal, einmal online). Die Service-Worker-Cache-Version wurde auf v3.1 erhöht. IndexedDB-Name, Schema und bisherige Einstellungen wurden beibehalten. Nicht deinstallieren und keine Website-Daten löschen. Daten bleiben bei unverändertem Origin und App-Speicher in der Regel erhalten; das Backup ist zusätzliche Sicherheit.
+## Karten teilen
 
-## Lokal bauen
+- Tasche → Exportieren → Karten auswählen (einzelne, mehrere oder alle) → PDF erstellen → Über WhatsApp / andere Apps teilen. Einzelne Karten auch über ihre Detailansicht auswählen.
+- PDF ist eine normale lesbare A4-Datei mit sichtbaren Karten, und enthält eine standardkonforme eingebettete JSON-Datei mit den vollständigen Originalbildern. Bilder auf den PDF-Seiten sind gerendert; der Rückimport nutzt die unveränderten Originalbilder, nicht den PDF-Screenshot. Abgelaufene Karten erscheinen ohne sichtbaren Einlösecode, ihre Originalbilder sind im eingebetteten Backup weiterhin vorhanden.
+- Alternativ Datei herunterladen oder eine bisherige JSON-Sicherung erstellen. PDF maximal 200 Karten und 100 MB, JSON maximal 100 MB. Bei großen Bildern kleinere Gruppen wählen.
+- Empfänger: PDF in WhatsApp öffnen, im Teilen-Menü **ShopiBag** wählen, Karten prüfen und importieren. Direkte Empfangsfunktion benötigt eine installierte PWA und kompatiblen Android-Browser/Share Target. Bereits installierte Apps erhalten Manifest-Änderungen ggf. verzögert.
+- Alternativ im PDF-Viewer die Datei speichern (oder aus dessen Teilen-Menü weitergeben), anschließend in ShopiBag → Importieren die PDF auswählen. Die exakten Menüpunkte hängen vom Android-Gerät und der WhatsApp-/Viewer-Version ab.
+- Nur unveränderte ShopiBag-PDFs werden importiert. Neu gespeicherte, gedruckte oder durch andere Programme umgeschriebene PDFs können die eingebetteten Daten verlieren bzw. das Format verändern. Alte JSON-Backups v1–v4 werden akzeptiert. Beliebige fremde PDFs sind nicht importierbar.
+- Vorschau und Auswahl vor der Speicherung. Exakte Duplikate (Name, Kategorie, Bild, Website, Ablaufdatum) werden übersprungen; abweichende Karten werden nicht überschrieben. Die App-Farbe bleibt erhalten. Eigene Kategorien der ausgewählten Karten werden ergänzt.
+- Nur explizit erlaubte Kartenfelder werden exportiert: Name, Kategorie, Bild, Website (ohne URL-Parameter/Fragment), Farbe, Favorit, Ablaufdatum, Erstellungsdatum. Keine Benutzernamen, Passwörter, separat eingetragenen Codes/PINs oder Tresordaten. Auch aus alten Kartensicherungen werden solche Felder nicht importiert. **Bilder, Kartennamen und Webseitenpfade können selbst vertrauliche Informationen enthalten.** PDF und JSON sind unverschlüsselt; nur an vertrauenswürdige Personen weitergeben. PDF-Erstellung und -Import erfolgen lokal. Das Versenden über WhatsApp nutzt dessen Dienst.
+- Der Service Worker verarbeitet den Share-Target-POST lokal und legt die Datei kurz im geräteeigenen Cache ab. Nach Übernahme wird sie gelöscht; abgelaufene Einträge werden bei Aktivierung bzw. nächstem Empfang bereinigt. Es gibt keinen Upload-Endpunkt auf GitHub Pages.
+
+## Tresor-Sicherung wiederherstellen (3.3)
+
+- Tresor → Tresor-Sicherung → **Verschlüsselten Tresor importieren** ist immer sichtbar, auch wenn bereits ein Tresor eingerichtet oder gesperrt ist.
+- Verschlüsselte JSON-Tresor-Sicherung auswählen, Master-Passwort der Sicherung eingeben und Import bestätigen. Falls ein vorhandener Tresor ein anderes Master-Passwort hat, dieses zusätzlich eingeben. Ohne gültige Entschlüsselung wird nichts gespeichert.
+- Bei einem vorhandenen Tresor werden neue Einträge ergänzt, exakte Duplikate übersprungen und abweichende Einträge separat erhalten (auch bei identischer ID). Das bisherige Master-Passwort bleibt erhalten. Bei einem neuen Tresor gilt das Passwort der Sicherung.
+- Nach erfolgreichem Import wird der Tresor gesperrt. Normale Karten-PDFs/JSON-Dateien sind keine Tresor-Sicherungen. Zugangsdaten bleiben vom Kartenexport getrennt.
+- Test: `node tests/vault-restore.test.cjs` prüft Wiederherstellung, Zusammenführen, Duplikate, ID-Konflikte, falsche Passwörter und beschädigte Sicherungen mit Web Crypto.
+
+## Bisherige Funktionen
+
+Installationssperre (Standalone-UI, keine harte Zugriffskontrolle auf Browserspeicherebene), QR-/Barcode-Zuschnitt, eigene Kategorien, Farbthemen, Favoriten, Gültigkeit, verdeckte Codes, Android-Zurück-Navigation bleiben erhalten. Automatischer QR-Zuschnitt mit jsQR; lineare Barcodes abhängig von BarcodeDetector, sonst manueller Zuschnitt. Tresor weiterhin separat mit PBKDF2-HMAC-SHA-256 (600.000 Iterationen), AES-256-GCM, Master-Passwort, automatischer Sperre und separater verschlüsselter Sicherung. Webseite öffnen und Zugangsdaten einzeln kopieren; keine Browser-Autofill-Integration. Nicht unabhängig sicherheitsgeprüft, für wichtige Zugangsdaten etablierten Passwortmanager verwenden.
+
+## Lokaler Build
 
 ```
 npm install
@@ -16,35 +41,10 @@ npm run build
 npm run dev
 ```
 
-Öffne http://localhost:5173. Auf dem Handy benötigst du HTTPS. Die neuen Dateien crop.js und vault.js sowie die lokal gebündelte jsQR-Bibliothek werden automatisch nach dist kopiert und vom Service Worker gecacht.
-
-## Karten und Screenshots
-
-- Foto oder Screenshot wählen. Der Browser versucht QR-Codes/Barcodes mit BarcodeDetector zu erkennen, bei fehlender oder erfolgloser nativer Erkennung versucht jsQR einen QR-Code zu erkennen.
-- BarcodeDetector ist nicht in allen Browsern verfügbar. Ohne native Erkennung müssen lineare Barcodes manuell zugeschnitten werden. Bei mehreren nativen Treffern kannst du den gewünschten Code auswählen.
-- Den vorgeschlagenen Rahmen kontrollieren, bei Bedarf mit dem Finger einen neuen Rahmen ziehen oder die vier Ränder per Regler ändern. Originalbild behalten ist ebenfalls möglich. Der Ausschnitt wird als PNG mit weißem Rand gespeichert. Vor der ersten Verwendung den Code mit einem echten Scanner testen.
-- Profil → Alle Karten exportieren oder teilen. Einzelne Karten lassen sich in der Detailansicht teilen/exportieren. Wenn das System kein Dateiteilen unterstützt, wird eine JSON-Datei heruntergeladen. Empfänger importieren sie unter Profil → Sicherung importieren (ShopiBag v3.1). Der Import unterstützt v1, v2, v3 und v4; erneuter Import erzeugt Kopien.
-- Karten-Exporte (Format v4) enthalten nur die erlaubten Kartenfelder: Name, Kategorie, Bild, Website, Farbe, Favorit, Ablaufdatum und Erstellungsdatum. Keine Zugangsdaten, PINs oder separat eingegebenen Gutscheincodes. URL-Parameter und Fragmente werden beim Export entfernt. Bilder selbst können vertrauliche Informationen enthalten. Karten ohne Bild bleiben als Platzhalter importierbar. Alte v1–v3-Backups können weiterhin deren Gutscheincodes importieren. Webseiten werden direkt an der Karte eingetragen, nicht aus dem Tresor gelesen.
-- Android-Zurück schließt zuerst den Bildzuschnitt, dann das Kartenfenster und danach gegebenenfalls den Unterbereich. Die normale Zurück-Navigation bleibt auf der Hauptseite erhalten. Die History enthält nur Navigationsmarker, keine Kartendaten.
-
-## Passwort-Tresor
-
-- Tresor öffnen, Master-Passwort (mindestens 12 Zeichen, besser eine lange zufällige Passphrase) erstellen. Name, Website, Benutzername/E-Mail und Passwort speichern. Kartenname kann als Bezeichnung übernommen werden.
-- Web Crypto: PBKDF2-HMAC-SHA-256 (600.000 Iterationen, zufälliges 16-Byte-Salt), AES-256-GCM (neuer 12-Byte-IV pro Speicherung). Nur die verschlüsselte Tresordatei wird dauerhaft in localStorage abgelegt. Entschlüsselte Inhalte und Schlüssel sind im geöffneten Tresor im Arbeitsspeicher. Sperrt nach zwei Minuten Inaktivität, bei Hintergrundwechsel oder Verlassen des Tresor-Tabs.
-- Separater verschlüsselter JSON-Export ausschließlich zur eigenen Wiederherstellung, mit zusätzlicher Bestätigung; Import nur wenn noch kein Tresor existiert. Das Master-Passwort ist auch zur Wiederherstellung erforderlich. Es gibt keine Reset-Funktion und keine Cloud.
-- Keine Browser-Autofill-Integration, keine unabhängige Sicherheitsprüfung. Kein Ersatz für einen etablierten Passwortmanager bei wichtigen Zugangsdaten. Manipulierter Webseitencode, unsichere Endgeräte, kompromittiertes GitHub-Konto oder ein schwaches Master-Passwort können die Sicherheit gefährden. Normale Karten sind weiterhin nicht verschlüsselt.
+http://localhost:5173; auf einem Smartphone HTTPS verwenden. `npm run build` kopiert auch `transfer.js` und den aktualisierten Service Worker nach `dist`.
 
 ## Prüfstand
 
-JavaScript-Syntax, Export-Whitelist und History-Navigation anhand eines simulierten Browser-/React-Zustands geprüft. Die Tresor-Kryptografie ist unverändert gegenüber v3.0. npm-Installation/kompletter Build und echte Browser-, Installations-, Scanner- und Smartphone-Tests waren in der Erstellungsumgebung wegen fehlendem Registry-Zugriff bzw. Browser-Testumgebung nicht möglich. GitHub Actions führt den echten Build aus.
-
-## 3.2 – Login-Komfort
-Der Name eines Tresoreintrags und „Webseite öffnen“ öffnen eine gültige HTTP(S)-Adresse in einem neuen Browser-Kontext ohne opener oder Referrer. Benutzername und Passwort lassen sich einzeln und nur nach ausdrücklichem Klick über die Clipboard API kopieren. Die bestehende Sperre beim App-Wechsel bleibt aktiv. Die Zwischenablage kann kopierte Daten behalten. Automatisches Ausfüllen fremder Login-Seiten ist in einer PWA nicht möglich. Kartenexport und Tresorformat bleiben unverändert.
-
-## 3.3 – Karten auswählen, exportieren und importieren
-Direkt in der Tasche oder unter Profil → Datensicherung auf Exportieren tippen. Einzelne oder alle Karten auswählen, bei Bedarf suchen und anschließend als eine JSON-Datei exportieren oder über das System teilen. Die Export-Whitelist bleibt unverändert; nur Kategorien der ausgewählten Karten werden mitgegeben, keine Einstellungen oder Tresordaten. Kartenbilder selbst können sensible Informationen enthalten. Beim Import erscheint nach Prüfung der JSON-Datei eine Auswahl mit Vorschau. Erst nach Bestätigung werden die ausgewählten Karten in einer IndexedDB-Transaktion hinzugefügt. Vorhandene Karten werden nicht überschrieben; ein erneuter Import kann Kopien erzeugen. Das lokale Farbdesign bleibt erhalten. Separat gespeicherte Codes/PINs und Zugangsdaten werden auch aus älteren Kartensicherungen nicht übernommen. Android-Zurück schließt die Auswahl. Cache-Version v3.3; Datenbankname und Schema unverändert.
-
-## 3.4 – Impressum und Datenschutz
-Rechtliche Links auf der Landingpage und unter Profil → Rechtliche Informationen. Eigenständige HTML-Seiten im App-Scope sind auch ohne JavaScript erreichbar; der Service Worker speichert beide für den Offline-Zugriff. Normale Browser-Zurück-Navigation. Cache v3.4, bestehende Datenbank und Tresor unverändert. Die Dateien in `public/` werden vom bestehenden Build kopiert.
-
-Die Texte gehen vom derzeit kostenlosen, werbefreien Privatprojekt aus. Betreiberangaben sind bewusst öffentlich. Vor einer wirtschaftlichen Nutzung insbesondere § 5 DDG, zusätzlichen unmittelbaren Kontaktweg, Hostingvertragsbedingungen, Datenschutzrollen/Verträge und weitere Pflichten prüfen. Keine anwaltliche Prüfung. Hosting-Protokollierung und Drittlandverarbeitung sind beschrieben; die genaue GitHub-Pages-Protokollfrist ist nicht bekannt.
+- `node tests/transfer.test.cjs`: Kartenauswahl, Export-Whitelist, URL-Bereinigung, Import-Vorschau, Teilauswahl, alte Geheimfelder ausgeschlossen, Duplikaterkennung, fehlerhafte Sicherungen und Standalone-Sperre im simulierten App-Zustand geprüft.
+- PDF-Erstellung mit echtem Chromium-Canvas und Rückimport geprüft; Poppler öffnet die PDF mit korrektem A4-Layout und erkennt die JSON-Anlage. JavaScript-Syntax geprüft.
+- Vollständige npm-Installation/React-Build nicht lokal möglich (Registry/DNS gesperrt). Lokale Browser-Navigation zur Service-Worker-Testseite war ebenfalls durch die Testumgebung gesperrt; Android-/WhatsApp-Teilen-Menü und neuer Share-Target müssen auf realen Geräten geprüft werden. Der direkte Dateiimport steht unabhängig vom Share-Target bereit.
