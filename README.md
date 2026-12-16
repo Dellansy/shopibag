@@ -20,17 +20,29 @@ Installationen ohne gespeicherte Auswahl können die Bereiche einmalig bestätig
 Unter **Einstellungen → App-Bereiche** kann die Auswahl jederzeit geändert werden.
 Deaktivierte Bereiche werden ausgeblendet; lokale Daten werden nicht gelöscht.
 Geteilte Dateien für deaktivierte Bereiche erfordern deren vorherige Aktivierung.
-Der Einkaufslisten-Hauptbildschirm verwendet den ursprünglichen Bienenbanner
-mit passendem Text und Einkaufswagen-Symbol; Katalog und Vorlagen bleiben kompakt.
+Der Bienenbanner bleibt in der Tasche und entfällt im Einkauf (v5.1).
+Der Katalogbutton trägt ein kontrastreiches weißes Kachelsymbol (v5.2).
+Bei der Produktsuche werden die Kategoriefilter dynamisch auf die Kategorien
+der Suchtreffer begrenzt. Ein nicht mehr passender Filter wird zurückgesetzt;
+beim Leeren der Suche erscheinen alle vorhandenen Kategorien wieder.
+Das Profil enthält nur allgemeine App-Einstellungen und rechtliche Links.
+Kartenkategorien und Karten-Import/-Export sind im Taschenmenü erreichbar;
+Google Drive im Einkaufslisten-Menü, die verschlüsselte Sicherung direkt im Tresor.
 
 ## Funktionen
+
+- **Großer Scanmodus (v5.3):** Codebild in der geöffneten Karte antippen oder
+  „Groß anzeigen“ wählen. Weißer Hintergrund, vollständiges Bild in der
+  Ausgangsansicht, Zoom bis 300 % mit Verschieben und Rücksetzen. Android-Zurück
+  schließt zuerst den Scanmodus. Bei Unterstützung hält Screen Wake Lock das
+  Display wach; die Gerätehelligkeit lässt sich weiterhin nur am Handy einstellen.
 
 - Kundenkarten, Coupons, Gutscheine und Geschenkkarten mit Bildern, Website,
   Ablaufdatum und optionalem verdecktem Code verwalten.
 - QR-Codes automatisch erkennen und zuschneiden; bei unterstützten Browsern
   auch Barcodes, sonst manueller Zuschnitt.
 - Suche, Favoriten, eigene Kategorien und vier Farbthemen; unbenutzte Kategorien
-  lassen sich löschen. Unter Profil → Kategorien verwalten lässt sich jede
+  lassen sich löschen. Unter Tasche → Drei-Punkte-Menü → Kategorien verwalten lässt sich jede
   Kategorie für die Filter in Tasche und Favoriten ein- oder ausblenden.
   Karten bleiben unter „Alle“, in der Suche und im Kartenformular verfügbar.
 - Mehrfachauswahl durch langes Drücken, Sammel-Export und Löschen.
@@ -179,7 +191,9 @@ Ohne Konfiguration funktionieren alle lokalen Listen. Für gemeinsam bearbeitbar
 2. OAuth-Zustimmungsbildschirm konfigurieren, zunächst Testnutzer hinzufügen. OAuth-Client vom Typ **Webanwendung** erstellen. Die autorisierte JavaScript-Quelle ist die Origin ohne Repository-Pfad, z. B. `https://USERNAME.github.io` (für lokale Tests ggf. `http://localhost:5173`).
 3. API-Schlüssel für Picker erstellen, auf die benötigte API und die erlaubten Website-Referrer beschränken. Die numerische Cloud-Projektnummer notieren.
 4. In `public/drive-config.js` `clientId`, `apiKey`, `appId` (Projektnummer) eintragen. Das sind öffentliche Client-Kennungen; niemals Client-Secret oder Zugriffstoken ins Repository schreiben. Deploy wie gewohnt.
-5. In der installierten App unter Profil zuerst Google-Verbindung vorbereiten und dann **Mit Google verbinden**. Bei einer Liste „Gemeinsam über Drive“ wählen, danach die andere Google-E-Mail-Adresse einladen. Die andere Person verbindet ihr eigenes Konto und wählt unter Profil die freigegebene JSON-Datei mit Google Picker aus. Google kann für einen öffentlichen Rollout zusätzliche OAuth-Vorgaben verlangen.
+5. Alternativ zur neuen Link-Verbindung in der installierten App unter Einkauf → Drei-Punkte-Menü → Google Drive – Einkaufslisten zuerst Google-Verbindung vorbereiten und dann **Mit Google verbinden**. Bei einer Liste „Gemeinsam über Drive“ wählen, danach die andere Google-E-Mail-Adresse einladen. Die andere Person verbindet ihr eigenes Konto und wählt im Google-Drive-Menü des Einkaufs die freigegebene JSON-Datei mit Google Picker aus. Google kann für einen öffentlichen Rollout zusätzliche OAuth-Vorgaben verlangen.
+
+**Neue Liste über einen Drive-Link (v5.4):** Einkauf → Plus neben der Listenauswahl → Google Drive. In Drive eine echte JSON-Datei (kein Google-Dokument) hochladen, mit den gewünschten Google-Konten als Bearbeiter teilen und den Dateilink kopieren. Die App bietet eine leere Vorlage `ShopiBag-Einkaufslisten.json` (`{"format":"shopibag-lists-v1","lists":[]}`) zum Herunterladen an. Bei leerer Vorlage einen Listennamen eingeben, bei bestehender Datei den Link einfügen, um alle enthaltenen Listen zu verbinden. Optional „Zusätzlich eine neue Liste in dieser Datei anlegen“ aktivieren. Vorhandene Exporte im Format `shopibag-list-v1` werden ebenfalls erkannt. Nach der Google-Anmeldung kann eine zusätzliche Dateifreigabe per Google Picker nötig sein; dabei genau die verlinkte Datei auswählen. Auf weiteren Geräten denselben Link verwenden. Neu hinzugekommene Listen über erneutes Verbinden des Links übernehmen. Eine lokale Löschung entfernt keine Liste aus der Drive-Datei. Eine andere Person muss mit ihrem eigenen Google-Konto Bearbeitungsrechte besitzen. Die leere Vorlage ist absichtlich nicht öffentlich beschreibbar: Freigabelinks ersetzen keine OAuth-Autorisierung.
 
 Die App nutzt nur `drive.file`, speichert das Zugriffstoken im Arbeitsspeicher und verlangt nach Ablauf/Neustart eine erneute Autorisierung. Sync findet bei geöffneter Einkaufslistenansicht ungefähr alle 10 Sekunden statt; manuelle Synchronisation ist zusätzlich möglich. Offline-Änderungen bleiben lokal gespeichert. Beim Abgleich werden Produkt-IDs, Änderungszeiten und Löschmarkierungen zusammengeführt. Bei gleichzeitigen Änderungen desselben Produkts gewinnt die neuere Änderung, mit deterministischer Tie-Break-Regel. Google Drive ist keine transaktionale Datenbank: gleichzeitige Ganzdatei-Updates sind nicht garantiert konfliktfrei, und der Abgleich hängt von Gerätezeit und erneuter Erreichbarkeit beider Geräte ab. Keine Karten, Passwörter oder Produktkataloge werden an Drive gesendet. Listen und deren JSON-Dateien sind nicht Ende-zu-Ende-verschlüsselt. Verbindungen trennen löscht keine Cloud-Dateien oder Freigaben. Vor einem öffentlichen Rollout Datenschutzerklärung (Abschnitt 6a) und OAuth-Konfiguration prüfen.
 
