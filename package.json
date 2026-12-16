@@ -1,8 +1,8 @@
 {
   "name": "shopibag",
-  "version": "4.1.0",
+  "version": "4.3.0",
   "private": true,
-  "description": "Lokale QR-Code-Einkaufstasche als React PWA",
+  "description": "Digitale Einkaufstasche, Einkaufslisten und Passwort-Tresor als React PWA",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",

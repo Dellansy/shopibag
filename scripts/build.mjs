@@ -4,7 +4,7 @@ import path from 'node:path';
 const base=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 process.chdir(base);
 await rm('dist',{recursive:true,force:true});await mkdir('dist/vendor',{recursive:true});await cp('public','dist',{recursive:true});
-for(const f of ['app.js','styles.css','crop.js','vault.js','transfer.js'])await copyFile('src/'+f,'dist/'+f);
+for(const f of ['app.js','styles.css','crop.js','vault.js','transfer.js','catalog.js','shopping-model.js','drive.js','shopping.js'])await copyFile('src/'+f,'dist/'+f);
 for(const p of ['react','react-dom']) {const f=p+'.production.min.js';await access('node_modules/'+p+'/umd/'+f);await copyFile('node_modules/'+p+'/umd/'+f,'dist/vendor/'+f);await copyFile('node_modules/'+p+'/LICENSE','dist/vendor/'+p+'-LICENSE.txt');}
 await copyFile('node_modules/jsqr/dist/jsQR.js','dist/vendor/jsQR.js');
 await copyFile('node_modules/jsqr/LICENSE','dist/vendor/jsQR-LICENSE.txt');
