@@ -1,7 +1,7 @@
 const ROOT=new URL(self.registration.scope);
-const CACHE='shopibag-v3.8-categories:'+ROOT.href;
+const CACHE='shopibag-v4.0-license:'+ROOT.href;
 const INBOX='shopibag-inbox:'+ROOT.href;
-const ASSETS=['./','./index.html','./styles.css','./app.js','./crop.js','./vault.js','./transfer.js','./vendor/jsQR.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable.png','./vendor/react.production.min.js','./vendor/react-dom.production.min.js'];
+const ASSETS=['./','./index.html','./impressum.html','./datenschutz.html','./lizenz.html','./LICENSE.txt','./THIRD_PARTY_NOTICES.txt','./vendor/react-LICENSE.txt','./vendor/react-dom-LICENSE.txt','./vendor/jsQR-LICENSE.txt','./styles.css','./app.js','./crop.js','./vault.js','./transfer.js','./vendor/jsQR.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable.png','./vendor/react.production.min.js','./vendor/react-dom.production.min.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 async function cleanInbox(){const cache=await caches.open(INBOX);for(const request of await cache.keys()){const r=await cache.match(request);if(!r||Date.now()-Number(r.headers.get('x-shopibag-time')||0)>3600000)await cache.delete(request);}}
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const k of await caches.keys()){if(k===CACHE||k===INBOX)continue;if(k.startsWith('shopibag-')){const old=await caches.open(k);if(await old.match(new URL('./index.html',ROOT).href))await caches.delete(k);}}await cleanInbox();await self.clients.claim();})()));
