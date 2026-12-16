@@ -8,6 +8,21 @@ digitale Einkaufstasche und Einkaufslisten mit einem separaten, verschlüsselten
 Die App läuft ohne eigenes Backend oder verpflichtendes Benutzerkonto; für gemeinsame Einkaufslisten ist Google Drive optional. Karten
 und Tresordaten werden lokal auf dem jeweiligen Gerät gespeichert.
 
+## App-Bereiche auswählen (v5.0)
+
+Vor der Installation können **Einkauf**, **Tasche** und **Tresor** einzeln oder
+in beliebiger Kombination ausgewählt werden. Mindestens ein Bereich bleibt aktiv.
+Die Auswahl betrifft die Navigation und sichtbaren Funktionen, nicht den Umfang
+des PWA-Downloads: Es bleibt eine gemeinsame installierbare App. Falls der Browser
+die Vorauswahl nicht an die installierte App weitergibt, erscheint beim ersten
+Start eine Auswahl mit allen drei Bereichen als Standard. Auch bestehende
+Installationen ohne gespeicherte Auswahl können die Bereiche einmalig bestätigen.
+Unter **Einstellungen → App-Bereiche** kann die Auswahl jederzeit geändert werden.
+Deaktivierte Bereiche werden ausgeblendet; lokale Daten werden nicht gelöscht.
+Geteilte Dateien für deaktivierte Bereiche erfordern deren vorherige Aktivierung.
+Der Einkaufslisten-Hauptbildschirm verwendet den ursprünglichen Bienenbanner
+mit passendem Text und Einkaufswagen-Symbol; Katalog und Vorlagen bleiben kompakt.
+
 ## Funktionen
 
 - Kundenkarten, Coupons, Gutscheine und Geschenkkarten mit Bildern, Website,
@@ -174,4 +189,20 @@ Bestehende personalisierte Impressums-, Datenschutz- und Lizenzangaben sowie `.g
 
 ### Navigation (v4.4)
 
-Einkauf und Tasche sind separate Ansichten. Der zentrale Plus-Button öffnet weiterhin in jedem Tab das Kartenformular. Geteilte Einkaufslisten öffnen nach dem Import den Einkauf-Tab.
+Einkauf und Tasche sind separate Ansichten. Seit v4.8 befindet sich die Aktion „Hinzufügen“ ausschließlich in Tasche → Alle Karten; Favoriten sind eine interne Taschenansicht. Geteilte Einkaufslisten öffnen nach dem Import den Einkauf-Tab.
+
+### Kompakte Einkaufslisten (v4.6)
+
+Die Einkauf-Ansicht zeigt nur eine Überschrift, die Produktsuche und die aktuellen Produkte. Alle Listenaktionen sind im Drei-Punkte-Menü oben rechts: neue Liste, Vorlagen, Häkchen zurücksetzen, Erledigte entfernen, Text/JSON teilen, Import, Google Drive und Löschen. Bei mehreren Listen bleibt eine kompakte Auswahl sichtbar. Die Suche filtert vorhandene Listenprodukte und bietet passende Katalogprodukte zum direkten Hinzufügen an. Enter fügt einen neuen Namen unmittelbar nur zur Einkaufsliste hinzu. Ein Kreuz entfernt Produkte direkt. Langes Drücken (500 ms) auf ein Produkt blendet Bearbeiten (Menge und Notizen) und bei noch nicht im Katalog vorhandenen Produkten zusätzlich die Option zum freiwilligen Speichern im Katalog ein. Dort sind Kategorie und Twemoji-Symbol wählbar. Der blaue Katalogbutton rechts neben der Suche öffnet die vollständige Touch-Auswahl mit Kategorienfiltern, Suche, Katalogbearbeitung und Auswahl übernehmen. Die bisherigen kombinierten Standardkategorien werden in Haushalt, Drogerie, Baumarkt und Sonstiges getrennt; Brot & Backwaren wird zu Brot & Backen. Eigene Produkte bleiben erhalten. Android-Zurück schließt zuerst die Zusatzansicht oder den Dialog. Die untere Hauptnavigation und alle anderen Tabs bleiben erhalten.
+
+### Mehrere Listen und Listenfilter (v4.7)
+
+Die kompakte Listenauswahl mit kleinem Plus steht im Einkauf-Tab immer bereit. Jede Liste speichert eigene Produkte, Mengen, Notizen und Häkchen. Der Filterbutton zwischen Suche und Katalog öffnet die kombinierbaren Kategorie- und Statusfilter (Alle, Offen, Erledigt). Nur Kategorien der aktuellen Liste werden angeboten; freie Produkte ohne Zuordnung erscheinen unter Sonstiges. Filter verändern keine gespeicherten Produkte. Beim manuellen Listenwechsel werden sie zurückgesetzt. Kategorien neuer Listeneinträge werden auch im JSON gespeichert; ältere Einträge werden anhand des lokalen Katalogs zugeordnet. Bestehende JSON-Dateien bleiben lesbar. Keine neuen Abhängigkeiten.
+
+### Kompakte Hauptnavigation (v4.8)
+
+Die untere Navigation enthält nur Einkauf, Tasche und Tresor. In Tasche wechseln „Alle Karten“ und „Favoriten“ die Ansicht; die Suche, Kategorienfilter und Mehrfachauswahl bleiben erhalten. Neue Karten werden über „Hinzufügen“ in Alle Karten angelegt. Das Profil ist weiterhin über das Zahnrad im oberen Banner erreichbar. Keine Datenmigration.
+
+### Kompaktes Taschenmenü (v4.9)
+
+In Tasche → Alle Karten liegen PDF-/JSON-Import und -Export im Drei-Punkte-Menü neben „Hinzufügen“. Der gezeichnete Bienen-Schriftzug und der ursprüngliche Begrüßungsbanner bleiben erhalten. Im Mehrfachauswahlmodus gibt es oben „Alle auswählen“, „Auswahl leeren“ und „Exportieren“. „Alle auswählen“ markiert in Alle Karten den gesamten Kartenbestand und in Favoriten alle Favoriten, auch außerhalb eines aktiven Such- oder Kategorienfilters. Nicht sichtbare markierte Karten werden ausdrücklich angezeigt. Der Exportdialog übernimmt die markierten Karten; die bisherigen unteren Sammelaktionen und die Löschbestätigung bleiben erhalten. Android-Zurück schließt auch das Taschenmenü. Keine Datenmigration oder neuen Abhängigkeiten.
