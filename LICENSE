@@ -1,0 +1,57 @@
+ShopiBag Source-Available License — Entwurf 1.0
+Stand: 16.12.2026
+Copyright (c) 2026 [Name des Rechteinhabers / der Rechteinhaberin]
+
+ENTWURF: Vor der Veröffentlichung sind der Rechteinhaber und die endgültigen
+Lizenzbedingungen zu bestätigen. Dieser Entwurf allein erteilt keine neuen
+Nutzungsrechte.
+
+1. Geltungsbereich
+Diese Bedingungen betreffen die eigenen Bestandteile von ShopiBag, soweit der
+Rechteinhaber darüber verfügen darf. Drittanbieterkomponenten unterliegen
+weiterhin ihren jeweiligen Lizenzen (siehe THIRD_PARTY_NOTICES.md).
+
+2. Kostenlose Nutzung
+Nach Freigabe dieser Lizenz darf jede Person die unter dieser Lizenz angebotene
+Version von ShopiBag kostenlos für eigene private oder interne berufliche
+Zwecke verwenden, installieren und auf eigenen Geräten ausführen. Dazu darf der
+Quellcode eingesehen, für diese Zwecke lokal gebaut, auf eigener Infrastruktur
+für die eigene Nutzung betrieben und hierfür angepasst werden. Die gesetzlichen
+Nutzerrechte bleiben unberührt.
+
+3. Weitergabe und kommerzielle Verwertung
+Soweit nicht gesetzlich erlaubt oder durch eine andere anwendbare Lizenz
+gestattet, bedürfen die Weiterverbreitung des ShopiBag-Quellcodes oder abgeleiteter
+Versionen außerhalb der nachstehend genannten GitHub-Rechte, der Verkauf, die
+Unterlizenzierung, das entgeltliche Hosting für Dritte, die Integration in
+vertriebene Produkte und die sonstige kommerzielle Verwertung der Software als
+Produkt oder Dienst der vorherigen gesonderten Zustimmung des Rechteinhabers.
+Die kostenlose interne Nutzung gemäß Abschnitt 2 bleibt zulässig. Rechte zum
+Ansehen und Forken eines öffentlichen GitHub-Repositories gemäß den
+GitHub-Nutzungsbedingungen bleiben unberührt. Links zur offiziellen App dürfen
+geteilt werden. Eigene Karten und Sicherungen dürfen nach Maßgabe der Rechte
+an ihren Inhalten exportiert und weitergegeben werden.
+
+4. Zukünftige Versionen
+Der Rechteinhaber kann zukünftige Versionen, Funktionen oder Dienstleistungen
+unter anderen Bedingungen, einschließlich kostenpflichtiger Angebote, anbieten.
+Bereits wirksam erteilte Rechte an bestehenden Versionen werden dadurch nicht
+rückwirkend eingeschränkt. Eine Lizenz für künftige Versionen oder ein Anspruch
+auf dauerhafte kostenlose Updates, Hosting oder Support wird nicht eingeräumt.
+
+5. Urhebervermerke und Kennzeichen
+Bei zulässigen Kopien sind vorhandene Urheber- und Lizenzhinweise zu erhalten.
+Eine gesonderte Erlaubnis zur Verwendung von Namen, Logos oder Kennzeichen für
+fremde Produkte wird nicht erteilt. Gesetzliche Ausnahmen bleiben unberührt.
+
+6. Gewährleistung und Haftung
+Für die kostenlose Bereitstellung besteht kein vertraglicher Anspruch auf
+bestimmte Funktionen, Verfügbarkeit, Updates oder Support, soweit keine
+anderweitige Verpflichtung besteht. Es gelten die gesetzlichen Gewährleistungs-
+und Haftungsregeln. Zwingende gesetzliche Ansprüche und Verbraucherrechte
+bleiben unberührt.
+
+7. Drittanbieter
+React und React DOM (MIT) sowie jsQR (Apache-2.0) sind nicht von den vorstehenden
+Beschränkungen für ShopiBag-eigene Bestandteile erfasst. Ihre eigenen
+Lizenztexte und sonstigen erforderlichen Hinweise sind beizubehalten.
