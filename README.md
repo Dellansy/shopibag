@@ -4,8 +4,8 @@
 
 ShopiBag ist eine kostenlose, installierbare Progressive Web App (PWA) für
 Kundenkarten, QR-Codes, Barcodes, Coupons und Gutscheine. Sie vereint eine
-digitale Einkaufstasche mit einem separaten, verschlüsselten Passwort-Tresor.
-Die App läuft ohne eigenes Backend, Benutzerkonto oder Cloud-Datenbank. Karten
+digitale Einkaufstasche und Einkaufslisten mit einem separaten, verschlüsselten Passwort-Tresor.
+Die App läuft ohne eigenes Backend oder verpflichtendes Benutzerkonto; für gemeinsame Einkaufslisten ist Google Drive optional. Karten
 und Tresordaten werden lokal auf dem jeweiligen Gerät gespeichert.
 
 ## Funktionen
@@ -133,6 +133,13 @@ Impressum und Datenschutzerklärung befinden sich in `public/impressum.html`
 und `public/datenschutz.html`. Betreiberangaben vor Veröffentlichung ergänzen
 und Rechtstexte sowie Lizenz abschließend prüfen.
 
+## Version 4.2.0
+
+QR-Erkennung mit mehreren Auflösungen und Teilbereichen langer Screenshots,
+zusätzlicher jsQR-Fallback und Unterstützung invertierter QR-Codes im Fallback.
+Manueller Zuschnitt mit Vorschau, weißem Rand und größerer Scan-Ansicht.
+Keine neuen Abhängigkeiten oder Datenbankänderungen.
+
 ## Version 4.1.0
 
 Neu: individuell sichtbare Kategorienfilter in Tasche und Favoriten. Die
@@ -144,3 +151,23 @@ Einstellung bleibt lokal gespeichert; alle Kategorien bleiben zuordenbar.
 Neu: strukturierte README, Lizenzentwurf, Drittanbieter-Hinweise und Lizenzlink
 auf der Landingpage und im Profil. Keine Änderung an Karten- oder Tresordaten.
 Frühere Entwicklungsnotizen: [CHANGELOG.md](CHANGELOG.md).
+
+## Einkaufslisten und Twemoji (v4.3)
+
+Im Tab **Tasche → Meine Einkaufslisten** können mehrere lokale Listen erstellt, 409 vorgefertigte Produkte gesucht und per Touch hinzugefügt/entfernt, eigene Produkte und Kategorien angelegt, Katalogprodukte gelöscht, Mengen und Notizen bearbeitet sowie Einkäufe abgehakt werden. Vorlagen lassen sich aus einer Liste speichern und erneut übernehmen. Der Katalog bleibt beim Löschen von Listenprodukten erhalten. Die 97 Twemoji-SVGs liegen lokal in `public/products/` und sind offline verfügbar. JSON-Export/-Import, JSON-Dateifreigabe (auch als Android Share-Target bei unterstützten Geräten) und Text-Teilen sind unabhängig von Drive nutzbar.
+
+### Optionale Google-Drive-Anbindung (Einrichtung durch den Betreiber)
+
+Ohne Konfiguration funktionieren alle lokalen Listen. Für gemeinsam bearbeitbare JSON-Dateien:
+
+1. In der [Google Cloud Console](https://console.cloud.google.com/) ein Projekt erstellen; Google Drive API und Google Picker API aktivieren.
+2. OAuth-Zustimmungsbildschirm konfigurieren, zunächst Testnutzer hinzufügen. OAuth-Client vom Typ **Webanwendung** erstellen. Die autorisierte JavaScript-Quelle ist die Origin ohne Repository-Pfad, z. B. `https://USERNAME.github.io` (für lokale Tests ggf. `http://localhost:5173`).
+3. API-Schlüssel für Picker erstellen, auf die benötigte API und die erlaubten Website-Referrer beschränken. Die numerische Cloud-Projektnummer notieren.
+4. In `public/drive-config.js` `clientId`, `apiKey`, `appId` (Projektnummer) eintragen. Das sind öffentliche Client-Kennungen; niemals Client-Secret oder Zugriffstoken ins Repository schreiben. Deploy wie gewohnt.
+5. In der installierten App unter Profil zuerst Google-Verbindung vorbereiten und dann **Mit Google verbinden**. Bei einer Liste „Gemeinsam über Drive“ wählen, danach die andere Google-E-Mail-Adresse einladen. Die andere Person verbindet ihr eigenes Konto und wählt unter Profil die freigegebene JSON-Datei mit Google Picker aus. Google kann für einen öffentlichen Rollout zusätzliche OAuth-Vorgaben verlangen.
+
+Die App nutzt nur `drive.file`, speichert das Zugriffstoken im Arbeitsspeicher und verlangt nach Ablauf/Neustart eine erneute Autorisierung. Sync findet bei geöffneter Taschenansicht ungefähr alle 10 Sekunden statt; manuelle Synchronisation ist zusätzlich möglich. Offline-Änderungen bleiben lokal gespeichert. Beim Abgleich werden Produkt-IDs, Änderungszeiten und Löschmarkierungen zusammengeführt. Bei gleichzeitigen Änderungen desselben Produkts gewinnt die neuere Änderung, mit deterministischer Tie-Break-Regel. Google Drive ist keine transaktionale Datenbank: gleichzeitige Ganzdatei-Updates sind nicht garantiert konfliktfrei, und der Abgleich hängt von Gerätezeit und erneuter Erreichbarkeit beider Geräte ab. Keine Karten, Passwörter oder Produktkataloge werden an Drive gesendet. Listen und deren JSON-Dateien sind nicht Ende-zu-Ende-verschlüsselt. Verbindungen trennen löscht keine Cloud-Dateien oder Freigaben. Vor einem öffentlichen Rollout Datenschutzerklärung (Abschnitt 6a) und OAuth-Konfiguration prüfen.
+
+### Versionswechsel
+
+Bestehende personalisierte Impressums-, Datenschutz- und Lizenzangaben sowie `.github/workflows/deploy.yml` beibehalten; den neuen Datenschutzabschnitt bei Bedarf manuell übernehmen. Die Karten- und Tresorspeicher werden nicht migriert oder gelöscht. Einkaufslisten verwenden einen eigenen LocalStorage-Schlüssel (`shopibag-shopping-v1`).
