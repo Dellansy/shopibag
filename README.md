@@ -1,4 +1,4 @@
-# ShopiBag 3.3 – Tresor-Import, PDF & Teilen 🐝
+# ShopiBag 3.6 – Aufgeräumte Favoriten 🐝
 
 Kostenlose lokale React-PWA für Kundenkarten, Coupons, Gutscheine und einen separaten verschlüsselten Passwort-Tresor. Diese Version erweitert die bisherige 3.1 um Kartenauswahl, PDF-Transfer und einen Android-Share-Target.
 
@@ -48,3 +48,13 @@ http://localhost:5173; auf einem Smartphone HTTPS verwenden. `npm run build` kop
 - `node tests/transfer.test.cjs`: Kartenauswahl, Export-Whitelist, URL-Bereinigung, Import-Vorschau, Teilauswahl, alte Geheimfelder ausgeschlossen, Duplikaterkennung, fehlerhafte Sicherungen und Standalone-Sperre im simulierten App-Zustand geprüft.
 - PDF-Erstellung mit echtem Chromium-Canvas und Rückimport geprüft; Poppler öffnet die PDF mit korrektem A4-Layout und erkennt die JSON-Anlage. JavaScript-Syntax geprüft.
 - Vollständige npm-Installation/React-Build nicht lokal möglich (Registry/DNS gesperrt). Lokale Browser-Navigation zur Service-Worker-Testseite war ebenfalls durch die Testumgebung gesperrt; Android-/WhatsApp-Teilen-Menü und neuer Share-Target müssen auf realen Geräten geprüft werden. Der direkte Dateiimport steht unabhängig vom Share-Target bereit.
+
+## Version 3.4 – Mehrfachauswahl
+Karte etwa 500 ms gedrückt halten oder auf „Auswählen“ tippen. Anschließend weitere Karten durch Antippen markieren/abwählen. „Sichtbare auswählen“ berücksichtigt die aktuelle Suche/Kategorie; bereits ausgewählte, ausgefilterte Karten bleiben markiert und werden mitgezählt. Unten Exportieren (PDF/JSON mit vorausgewählter Auswahl) oder Löschen (mit Bestätigung) wählen. Löschen erfolgt in einer einzigen IndexedDB-Transaktion; der Tresor wird nicht verändert. Android-Zurück schließt zunächst die Bestätigung bzw. den Export und dann die Auswahl. Datenbank, Manifest und App-Adresse bleiben unverändert.
+
+## Version 3.5 – Passwortmanager
+Zugangsdaten unabhängig von Karten speichern; optional eine Karte per stabiler ID verknüpfen, ändern oder lösen. Leere Namens-/Webseitenfelder können bei Kartenauswahl übernommen werden. Alte Tresore ohne Verknüpfung bleiben lesbar. Fehlende Karten (z. B. nach Löschen oder Import auf ein anderes Gerät) werden angezeigt, ohne Zugangsdaten zu löschen. Kartenexport bleibt unverändert und enthält keine Tresordaten. Benutzername und Passwort einzeln per Knopfdruck kopieren; Webseite über den direkten Link öffnen. Kein automatisches Ausfüllen fremder Webseiten. Der Tresor sperrt weiterhin beim Verlassen der App; die Systemzwischenablage kann kopierte Daten weiterhin enthalten.
+
+## Version 3.6 – Aufgeräumte Favoriten
+
+In Favoriten bleiben Suche, Kategorien und Karten. Hinzufügen (auch das zentrale Plus), Import/Export und der explizite Auswahl-Button sind in der normalen Favoritenübersicht verborgen. Langes Drücken öffnet weiterhin die Mehrfachauswahl mit Export und Löschen. Die Tasche behält alle Aktionen. Die Installationshilfe wurde nur aus dem Profil entfernt; die Hilfe auf der öffentlichen Installationsseite bleibt verfügbar. Datenbank, Tresor und Sicherungsformate bleiben unverändert.

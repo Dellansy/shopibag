@@ -1,5 +1,5 @@
 const ROOT=new URL(self.registration.scope);
-const CACHE='shopibag-pdf-v3.3-vault:'+ROOT.href;
+const CACHE='shopibag-v3.6-clean:'+ROOT.href;
 const INBOX='shopibag-inbox:'+ROOT.href;
 const ASSETS=['./','./index.html','./styles.css','./app.js','./crop.js','./vault.js','./transfer.js','./vendor/jsQR.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable.png','./vendor/react.production.min.js','./vendor/react-dom.production.min.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
