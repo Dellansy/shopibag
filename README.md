@@ -1,4 +1,4 @@
-# ShopiBag 3.1 🐝
+# ShopiBag 3.4 🐝
 
 Lokale React-PWA für Kundenkarten, Coupons, Gutscheine und einen separaten Passwort-Tresor. Die Kartenverwaltung und der Tresor sind nur im Standalone-Modus verfügbar. Dies ist eine UI-Sperre, keine Zugriffskontrolle auf Browserspeicherebene.
 
@@ -37,3 +37,14 @@ npm run dev
 ## Prüfstand
 
 JavaScript-Syntax, Export-Whitelist und History-Navigation anhand eines simulierten Browser-/React-Zustands geprüft. Die Tresor-Kryptografie ist unverändert gegenüber v3.0. npm-Installation/kompletter Build und echte Browser-, Installations-, Scanner- und Smartphone-Tests waren in der Erstellungsumgebung wegen fehlendem Registry-Zugriff bzw. Browser-Testumgebung nicht möglich. GitHub Actions führt den echten Build aus.
+
+## 3.2 – Login-Komfort
+Der Name eines Tresoreintrags und „Webseite öffnen“ öffnen eine gültige HTTP(S)-Adresse in einem neuen Browser-Kontext ohne opener oder Referrer. Benutzername und Passwort lassen sich einzeln und nur nach ausdrücklichem Klick über die Clipboard API kopieren. Die bestehende Sperre beim App-Wechsel bleibt aktiv. Die Zwischenablage kann kopierte Daten behalten. Automatisches Ausfüllen fremder Login-Seiten ist in einer PWA nicht möglich. Kartenexport und Tresorformat bleiben unverändert.
+
+## 3.3 – Karten auswählen, exportieren und importieren
+Direkt in der Tasche oder unter Profil → Datensicherung auf Exportieren tippen. Einzelne oder alle Karten auswählen, bei Bedarf suchen und anschließend als eine JSON-Datei exportieren oder über das System teilen. Die Export-Whitelist bleibt unverändert; nur Kategorien der ausgewählten Karten werden mitgegeben, keine Einstellungen oder Tresordaten. Kartenbilder selbst können sensible Informationen enthalten. Beim Import erscheint nach Prüfung der JSON-Datei eine Auswahl mit Vorschau. Erst nach Bestätigung werden die ausgewählten Karten in einer IndexedDB-Transaktion hinzugefügt. Vorhandene Karten werden nicht überschrieben; ein erneuter Import kann Kopien erzeugen. Das lokale Farbdesign bleibt erhalten. Separat gespeicherte Codes/PINs und Zugangsdaten werden auch aus älteren Kartensicherungen nicht übernommen. Android-Zurück schließt die Auswahl. Cache-Version v3.3; Datenbankname und Schema unverändert.
+
+## 3.4 – Impressum und Datenschutz
+Rechtliche Links auf der Landingpage und unter Profil → Rechtliche Informationen. Eigenständige HTML-Seiten im App-Scope sind auch ohne JavaScript erreichbar; der Service Worker speichert beide für den Offline-Zugriff. Normale Browser-Zurück-Navigation. Cache v3.4, bestehende Datenbank und Tresor unverändert. Die Dateien in `public/` werden vom bestehenden Build kopiert.
+
+Die Texte gehen vom derzeit kostenlosen, werbefreien Privatprojekt aus. Betreiberangaben sind bewusst öffentlich. Vor einer wirtschaftlichen Nutzung insbesondere § 5 DDG, zusätzlichen unmittelbaren Kontaktweg, Hostingvertragsbedingungen, Datenschutzrollen/Verträge und weitere Pflichten prüfen. Keine anwaltliche Prüfung. Hosting-Protokollierung und Drittlandverarbeitung sind beschrieben; die genaue GitHub-Pages-Protokollfrist ist nicht bekannt.
