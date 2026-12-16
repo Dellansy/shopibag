@@ -1,5 +1,5 @@
 const ROOT=new URL(self.registration.scope);
-const CACHE='shopibag-v4.0-license:'+ROOT.href;
+const CACHE='shopibag-v4.1-filters:'+ROOT.href;
 const INBOX='shopibag-inbox:'+ROOT.href;
 const ASSETS=['./','./index.html','./impressum.html','./datenschutz.html','./lizenz.html','./LICENSE.txt','./THIRD_PARTY_NOTICES.txt','./vendor/react-LICENSE.txt','./vendor/react-dom-LICENSE.txt','./vendor/jsQR-LICENSE.txt','./styles.css','./app.js','./crop.js','./vault.js','./transfer.js','./vendor/jsQR.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./icon-maskable.png','./vendor/react.production.min.js','./vendor/react-dom.production.min.js'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
