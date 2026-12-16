@@ -1,4 +1,4 @@
-# ShopiBag 3.6 – Aufgeräumte Favoriten 🐝
+# ShopiBag 3.8 – Kategorien verwalten 🐝
 
 Kostenlose lokale React-PWA für Kundenkarten, Coupons, Gutscheine und einen separaten verschlüsselten Passwort-Tresor. Diese Version erweitert die bisherige 3.1 um Kartenauswahl, PDF-Transfer und einen Android-Share-Target.
 
@@ -58,3 +58,12 @@ Zugangsdaten unabhängig von Karten speichern; optional eine Karte per stabiler 
 ## Version 3.6 – Aufgeräumte Favoriten
 
 In Favoriten bleiben Suche, Kategorien und Karten. Hinzufügen (auch das zentrale Plus), Import/Export und der explizite Auswahl-Button sind in der normalen Favoritenübersicht verborgen. Langes Drücken öffnet weiterhin die Mehrfachauswahl mit Export und Löschen. Die Tasche behält alle Aktionen. Die Installationshilfe wurde nur aus dem Profil entfernt; die Hilfe auf der öffentlichen Installationsseite bleibt verfügbar. Datenbank, Tresor und Sicherungsformate bleiben unverändert.
+
+## Version 3.7 – Zentrales Plus in allen Tabs
+
+Der zentrale Plus-Button in der Hauptnavigation ist auch bei Favoriten wieder sichtbar und öffnet wie in den anderen Tabs das Formular für eine neue Karte. Die zusätzlichen Aktionen innerhalb der Favoritenansicht bleiben verborgen; Suche, Filter und Mehrfachauswahl bleiben erhalten. Der Auswahlmodus behält seine eigenen Sammelaktionen. Keine Änderung an gespeicherten Daten oder Tresor.
+
+## Version 3.8 – Kategorien verwalten
+Profil → Kategorien verwalten: Jede Standard- oder selbst erstellte Kategorie zeigt die Anzahl aller zugehörigen Karten, einschließlich abgelaufener Karten und Favoriten. Der Löschbutton ist nur bei 0 Karten aktiv. Nach Bestätigung wird der aktuelle IndexedDB-Kartenbestand erneut geprüft. Es werden keine Karten oder Tresordaten gelöscht. Gelöschte Standardkategorien bleiben ausgeblendet und können mit ihrem Namen neu erstellt werden. Falls alle Kategorien gelöscht werden, muss vor dem Anlegen einer Karte eine neue Kategorie erstellt werden. Beim Import einer Karte wird ihre Kategorie wieder verfügbar. Vorhandene Einstellungen werden ohne Datenbankmigration ergänzt.
+
+- Neuer Test: `node tests/categories.test.cjs` (Kartenanzahl, Löschsperre, Bestätigung, erneute Datenbankprüfung, Persistenz, Wiederanlegen, Fehler und leere Kategorienliste).
