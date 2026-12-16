@@ -15,7 +15,9 @@ und Tresordaten werden lokal auf dem jeweiligen Gerät gespeichert.
 - QR-Codes automatisch erkennen und zuschneiden; bei unterstützten Browsern
   auch Barcodes, sonst manueller Zuschnitt.
 - Suche, Favoriten, eigene Kategorien und vier Farbthemen; unbenutzte Kategorien
-  lassen sich löschen.
+  lassen sich löschen. Unter Profil → Kategorien verwalten lässt sich jede
+  Kategorie für die Filter in Tasche und Favoriten ein- oder ausblenden.
+  Karten bleiben unter „Alle“, in der Suche und im Kartenformular verfügbar.
 - Mehrfachauswahl durch langes Drücken, Sammel-Export und Löschen.
 - Karten als PDF oder JSON exportieren und importieren; Android-Teilen-Menü bei
   kompatiblen Geräten, Importvorschau und Duplikaterkennung.
@@ -130,6 +132,12 @@ Die Drittanbieter-Komponenten behalten ihre eigenen Lizenzen, siehe
 Impressum und Datenschutzerklärung befinden sich in `public/impressum.html`
 und `public/datenschutz.html`. Betreiberangaben vor Veröffentlichung ergänzen
 und Rechtstexte sowie Lizenz abschließend prüfen.
+
+## Version 4.1.0
+
+Neu: individuell sichtbare Kategorienfilter in Tasche und Favoriten. Die
+Einstellung bleibt lokal gespeichert; alle Kategorien bleiben zuordenbar.
+„Alle“ bleibt immer sichtbar. Keine Änderung an Karten oder Tresor.
 
 ## Version 4.0.0
 
