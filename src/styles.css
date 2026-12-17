@@ -91,3 +91,6 @@
 .shopping-compact .shopping-item.not-in-catalog{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .shopping-item-copy .shopping-catalog-missing{color:var(--accent);font-weight:600}
 .shopping-catalog-preview{display:flex;align-items:center;gap:8px}
+
+/* Browser preference follows the selected app theme. */
+.browser-settings select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--ink);background:#fff;}

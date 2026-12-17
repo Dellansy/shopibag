@@ -65,15 +65,19 @@ final class AutofillTarget {
         if(n.getAutofillType()==View.AUTOFILL_TYPE_TEXT&&n.isEnabled()&&n.getVisibility()==View.VISIBLE&&n.getAutofillId()!=null){int k=kind(n);if(k!=0)s.fields.add(new Field(n.getAutofillId(),host,n.isFocused(),k,group));}
         for(int i=0;i<n.getChildCount()&&!s.unsafe;i++)walk(n.getChildAt(i),host,inheritedScheme,s,depth+1,group);
     }
-    static AutofillTarget parse(Context c,AssistStructure st){
-        if(st==null||Build.VERSION.SDK_INT<28||st.getActivityComponent()==null)return null;
-        String pkg=st.getActivityComponent().getPackageName();if(!trusted(c,pkg))return null;
+    private static AutofillTarget rejected(java.util.function.Consumer<String> reason,String message){reason.accept(message);return null;}
+    static AutofillTarget parse(Context c,AssistStructure st){return parse(c,st,ignored->{});}
+    static AutofillTarget parse(Context c,AssistStructure st,java.util.function.Consumer<String> reason){
+        if(st==null||Build.VERSION.SDK_INT<28||st.getActivityComponent()==null)return rejected(reason,"Browser hat keine auswertbare Formularstruktur übermittelt.");
+        String pkg=st.getActivityComponent().getPackageName();if(!trusted(c,pkg))return rejected(reason,"Browser oder Signatur nicht in der geprüften Liste.");
         Scan s=new Scan();for(int i=0;i<st.getWindowNodeCount()&&!s.unsafe;i++)walk(st.getWindowNodeAt(i).getRootViewNode(),null,null,s,0,++s.groups);
-        if(s.unsafe)return null;Field focus=null;for(Field f:s.fields)if(f.focused){if(focus!=null)return null;focus=f;}
-        if(focus==null||focus.host==null||focus.kind==3)return null;
+        if(s.unsafe)return rejected(reason,"Formularstruktur zu groß oder verschachtelt.");Field focus=null;for(Field f:s.fields)if(f.focused){if(focus!=null)return rejected(reason,"Mehrere aktive Felder gemeldet.");focus=f;}
+        if(focus==null)return rejected(reason,"Kein aktives, eindeutig erkennbares Anmeldefeld.");
+        if(focus.host==null)return rejected(reason,"Browser hat keine überprüfbare HTTPS-Domain für das Feld geliefert.");
+        if(focus.kind==3)return rejected(reason,"Registrierungs-, Bestätigungs- oder Einmalcodefeld.");
         AutofillId user=null,pass=null;
-        for(Field f:s.fields){if(f.group!=focus.group||!focus.host.equals(f.host))continue;if(f.kind==3)return null;if(f.kind==1){if(user!=null&&!user.equals(f.id))return null;user=f.id;}if(f.kind==2){if(pass!=null&&!pass.equals(f.id))return null;pass=f.id;}}
-        return user==null&&pass==null?null:new AutofillTarget(pkg,focus.host,user,pass);
+        for(Field f:s.fields){if(f.group!=focus.group||!focus.host.equals(f.host))continue;if(f.kind==3)return rejected(reason,"Anmelde- und Registrierungsfelder nicht eindeutig getrennt.");if(f.kind==1){if(user!=null&&!user.equals(f.id))return rejected(reason,"Mehrere mögliche Benutzernamenfelder.");user=f.id;}if(f.kind==2){if(pass!=null&&!pass.equals(f.id))return rejected(reason,"Mehrere mögliche Passwortfelder.");pass=f.id;}}
+        return user==null&&pass==null?rejected(reason,"Keine passenden Anmeldefelder."):new AutofillTarget(pkg,focus.host,user,pass);
     }
     boolean same(AutofillTarget t){return t!=null&&pkg.equals(t.pkg)&&host.equals(t.host)&&Objects.equals(username,t.username)&&Objects.equals(password,t.password);}
     AutofillId[] ids(){return username==null?new AutofillId[]{password}:password==null?new AutofillId[]{username}:new AutofillId[]{username,password};}

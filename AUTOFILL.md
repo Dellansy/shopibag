@@ -1,4 +1,4 @@
-# ShopiBag 6.2.0 – Automatisches Ausfüllen
+# ShopiBag 6.2.3 – Automatisches Ausfüllen
 
 ## Einrichten
 
@@ -6,12 +6,14 @@
    wenn die App mit demselben Signaturschlüssel aktualisiert werden kann.
 2. ShopiBag öffnen, zum **Tresor** wechseln. Der vorhandene verschlüsselte Tresor wird
    einmalig in den nativen privaten Speicher übernommen; das Master-Passwort bleibt gleich.
-3. Unter **Automatisch ausfüllen** → **ShopiBag als Autofill-Dienst aktivieren** die
+3. Unter **Automatisch ausfüllen** → **Autofill in Android einrichten** die
    Android-Systemauswahl bestätigen. Alternativ Android-Einstellungen → Passwörter /
-   automatisch ausfüllen → bevorzugter Dienst. Android 9+ und ein Gerät mit Autofill-Unterstützung.
+   automatisch ausfüllen → bevorzugter Dienst. Android 9+ und ein Gerät mit Autofill-Unterstützung. Nach der einmaligen
+   Auswahl erscheint „Autofill aktiv“; keine weitere Aktivierung in der App nötig.
 4. Optional **Fingerabdruck einrichten / verwalten** wählen, Master-Passwort eingeben,
    dann den Android-Biometrie-Dialog bestätigen. Nur starke Biometrie (z.B. Fingerabdruck
-   bei geeignetem Sensor), kein unsicherer eigener PIN-Ersatz. Master-Passwort bleibt verfügbar.
+   bei geeignetem Sensor), kein unsicherer eigener PIN-Ersatz. Master-Passwort bleibt verfügbar. Danach erscheint am gesperrten Tresor direkt
+   „Mit Fingerabdruck entsperren“. Dieselbe Einrichtung gilt für Tresor und Autofill.
 5. In Chrome gegebenenfalls Einstellungen → Autofill-Dienste → **Autofill mit einem
    anderen Dienst** aktivieren und Chrome neu starten. Andere Browser können entsprechende
    Einstellungen erfordern.
@@ -45,9 +47,13 @@ wenn die Zuordnung nicht passt.
   freigegebene Werte zwischenspeichern. Das Formular und der Browser sehen die eingefügten Werte.
 - WebCrypto-Vault bleibt AES-256-GCM mit PBKDF2-HMAC-SHA256 (600000 Durchläufe).
   Nativer privater Speicher ist nach Migration maßgeblich; Schreibvorgänge atomar mit
-  Prüfung der erwarteten Vorgängerversion. Nur die verschlüsselte Datei wird zwischen
-  lokaler WebView und nativer Schnittstelle ausgetauscht. Keine Speicherung im Klartext,
-  keine Server-Kommunikation. Java entsperrt die kompatible Datei nur im Auth-Dialog.
+  Prüfung der erwarteten Vorgängerversion. Bei der normalen Migration und beim Speichern wird nur die verschlüsselte Datei
+  ausgetauscht. Für die neue biometrische Tresor-Entsperrung wird der authentifizierte
+  abgeleitete AES-Schlüssel einmalig an die lokale HTTPS-WebView übergeben und dort
+  als nicht exportierbarer WebCrypto-Schlüssel im RAM importiert. Die nativen
+  temporären Schlüsselbytes werden gelöscht; Bridge-Protokollierung ist abgeschaltet.
+  Abbruch beim Verlassen, geänderter Tresor oder falscher Schlüssel führen nicht zur
+  Entsperrung. Keine dauerhafte Klartextspeicherung, keine Server-Kommunikation.
 - Optionaler biometrischer Keystore: nur verschlüsselte Kopie des abgeleiteten AES-Schlüssels;
   per-operation crypto authentication, starke Biometrie, Invalidierung bei Änderung der
   biometrischen Registrierung. Keine Speicherung des Master-Passworts. Bei Problemen
@@ -68,11 +74,40 @@ und https://developer.android.com/reference/android/service/autofill/AutofillSer
   sowohl beide Felder gemeinsam als auch getrennte Login-Schritte testen. Falsche Domain,
   HTTP, Subdomain, fremde App, Mehrfachfelder und Abbrechen dürfen keine Werte freigeben.
 - Falsches Master-Passwort, biometrischer Abbruch, geänderte Biometrie und Deaktivierung testen.
+- Tresor per Fingerabdruck öffnen, Eintrag ändern, sperren, mit Master-Passwort erneut öffnen.
+  Während biometrischer Authentifizierung App verlassen: keine verspätete Entsperrung.
+  Nach App-Neustart und Systemwechsel den Autofill-Status kontrollieren.
 - Zugang ändern/löschen, App sperren/neu starten; keine veralteten Zugangsdaten anbieten.
 - Weiterhin Karten, Bluetooth-Synchronisation, Katalog, Einkaufslisten und Zurück-Taste testen.
 
-44 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
+49 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
 Unicode-Master-Passwort, falsches Passwort, manipulierte Daten, Host-Matching und
 verschlüsselte Migration. Android SDK und Gerät sind in der Entwicklungsumgebung
 nicht vorhanden; der vollständige APK-Build und die realen Android-Tests stehen aus.
 Keine unabhängige Sicherheitsprüfung. Zunächst mit Testdaten ausprobieren.
+
+## Diagnose (6.2.1)
+
+Im Tresor „Autofill-Diagnose starten“ drücken, im Browser das Anmeldefeld antippen,
+zu ShopiBag zurückkehren und „Diagnose anzeigen“ wählen. Keine Anfrage bedeutet,
+dass Android den Dienst nicht aufgerufen hat (z. B. Browser-Einstellung oder
+fehlende Browser-Unterstützung). Bei fehlendem HTTPS-Host oder unklaren Feldern
+bleibt die Sicherheitsprüfung aktiv. Die Diagnose speichert nur feste Statusmeldungen
+und einen Zeitpunkt, keine Domains, Formularwerte oder Passwörter.
+
+Bei genau einem passenden Zugang werden die Felder direkt nach der Auswahl von
+ShopiBag und erfolgreicher Entsperrung gefüllt. Mehrere Zugänge erfordern eine Auswahl.
+Das automatische Sperren beim Verlassen der ShopiBag-Oberfläche bleibt unverändert.
+Samsung Internet kann je nach Version Drittanbieter-Autofill einschränken. Diese
+Version erzwingt keine Unterstützung durch den Browser. Zum Vergleich Chrome mit
+aktiviertem Drittanbieter-Autofill testen.
+
+## Browserauswahl ab 6.2.3
+
+Unter Einstellungen → Bevorzugter Browser kannst du Chrome, Samsung Internet,
+den Android-Standardbrowser oder „Jedes Mal nachfragen“ wählen. Dies gilt für
+Webseiten aus dem Tresor und Kundenkarten. Bei der Nachfrage werden verfügbare
+Chrome-/Samsung-Installationen sowie die Android-Standardoption angeboten. Ist
+fest ausgewählter Browser nicht installiert oder deaktiviert, wird ein Hinweis
+angezeigt. Androids Standardbrowser und Autofill-Dienst werden nicht geändert.
+Die Browserwahl allein garantiert keine Autofill-Kompatibilität.

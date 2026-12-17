@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.2.0
+# 🐝 ShopiBag 6.2.3
 
 **Kleine Biene. Große Ordnung.**
 
@@ -10,6 +10,8 @@ die Android-Zurück-Taste und den Android-Autofill-Dienst. Kein Benutzerkonto, k
 Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
 
 ## Funktionen
+
+- Bevorzugter Browser unter Einstellungen: Android-Standardbrowser, Google Chrome, Samsung Internet oder jedes Mal nachfragen. Gilt für Links aus dem Tresor und Kundenkarten, ohne Android-Standardeinstellungen zu verändern.
 
 - In der Einkaufsliste markiert ein Rahmen in der gewählten App-Farbe Produkte, die im lokalen Katalog fehlen. Lange drücken: Menge/Notizen bearbeiten oder fehlende bzw. abweichende Produktdaten unverändert in den Katalog übernehmen. Die eigentliche Produktbearbeitung erfolgt nur im Katalog.
 
@@ -27,7 +29,7 @@ Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
   Mehrfachauswahl und Kartenexport/-import.
 - Separater Passwort-Tresor mit Master-Passwort, verschlüsselter Speicherung,
   optionaler Kartenverknüpfung und verschlüsselter Sicherung.
-- Optionaler Android-Autofill-Dienst (Android 9+): exakter HTTPS-Domain-Abgleich
+- Android-Autofill-Dienst (Android 9+, einmalige Systemfreigabe): exakter HTTPS-Domain-Abgleich
   in überprüften Browsern, Master-Passwort oder optional starke Biometrie
   über Android Keystore. Anleitung und Grenzen: [AUTOFILL.md](AUTOFILL.md).
 - Automatischer bidirektionaler Bluetooth-Abgleich einer ausdrücklich ausgewählten
@@ -75,7 +77,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.0, versionCode 60200.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.3, versionCode 60203.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -117,10 +119,19 @@ Native Dateifreigabe und Import, Kamera/QR, Tresor, Navigation und Bluetooth auf
 Samsung/Xiaomi testen. Auf dem Hauptbildschirm muss die Bluetooth-Benachrichtigung
 beim Zurückgehen erhalten bleiben, sofern der Dienst aktiv ist.
 
+## Tresor und Autofill ab 6.2.2
+
+Nach einmaliger biometrischer Einrichtung erscheint direkt am gesperrten Tresor der
+Button „Mit Fingerabdruck entsperren“. Das Master-Passwort bleibt als Alternative.
+Ist ShopiBag in Android als Autofill-Dienst ausgewählt, bleibt dieser Dienst automatisch
+verfügbar; in der App erscheint nur der Status „Autofill aktiv“. Bei Abwahl im System
+ist die einmalige Systemauswahl erneut erforderlich. Der Tresor sperrt weiterhin beim
+Verlassen und nach Inaktivität.
+
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die Version 6.2.0 basiert auf dem vollständigen Quellcode 6.1.7. Lokal wurden
-44 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
+Die Version 6.2.3 basiert auf dem vollständigen Quellcode 6.2.2. Lokal wurden
+53 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
 Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
 Schutz vor veralteten Speichervorgängen). Der vollständige Android-Build,
 Autofill-Systemdialoge und Biometrie auf einem realen Gerät sind noch nicht
