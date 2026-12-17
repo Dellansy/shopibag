@@ -103,3 +103,6 @@
 
 /* Password visibility and local generator */
 .vault-password-field>label{display:block}.vault-password-row{display:flex;align-items:center;gap:8px;min-width:0}.vault-password-row input{flex:1;min-width:0;width:100%}.vault-password-row .vault-password-eye{flex:none;display:grid;place-items:center;min-height:44px;min-width:44px;color:var(--accent);background:white}.vault-password-eye svg{display:block;pointer-events:none}.vault-editor .vault-generate-password{margin:0 0 4px}.vault-editor .vault-generator-note{margin:0 0 14px;line-height:1.4}
+
+/* Vault categories reuse wallet filter chips and category manager. */
+.vault-search{margin-bottom:8px}.vault-filters{margin-bottom:12px;padding-bottom:5px}.vault-card-copy .vault-card-category{color:var(--accent);font-weight:600}.vault-category-edit{min-width:36px;min-height:44px;padding:6px;flex:none}.vault-category-row{padding:10px;gap:6px}.vault-category-row .category-delete{min-width:36px}.vault-editor .category-add{margin-top:-4px;margin-bottom:14px}

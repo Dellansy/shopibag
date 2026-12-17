@@ -35,7 +35,13 @@ final class AutofillVault {
         JSONArray open(byte[] key)throws Exception {
             byte[] plain=AutofillCore.decrypt(key,iv,data);
             try {
-                JSONArray rows=new JSONArray(new String(plain,StandardCharsets.UTF_8));
+                // Legacy backups hold an array; schema 2 also encrypts category metadata.
+                Object payload=new JSONTokener(new String(plain,StandardCharsets.UTF_8)).nextValue();
+                JSONArray rows;
+                if(payload instanceof JSONArray)rows=(JSONArray)payload;
+                else if(payload instanceof JSONObject&&((JSONObject)payload).optInt("schema")==2){
+                    JSONObject root=(JSONObject)payload;root.getJSONArray("categories");rows=root.getJSONArray("entries");
+                }else throw new JSONException("Ungültiges Tresorformat");
                 for(int i=0;i<rows.length();i++){JSONObject r=rows.getJSONObject(i);for(String k:new String[]{"id","name","url","username","password"})if(!(r.opt(k) instanceof String))throw new JSONException("Ungültiger Eintrag");}
                 return rows;
             } finally {Arrays.fill(plain,(byte)0);}

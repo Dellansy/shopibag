@@ -4,21 +4,23 @@
 const enc=new TextEncoder(), dec=new TextDecoder('utf-8',{fatal:true});
 const MAX=100*1024*1024, marker='/ShopiBagTransfer true /Length ';
 const bytes=s=>enc.encode(s);
-function pdf(pages,payload){
-  const data=bytes(JSON.stringify(payload));if(data.length>MAX)throw Error('Zu viele Karten. Bitte in kleineren Gruppen exportieren.');
+function pdf(pages,payload,attachmentName='shopibag-karten.json'){
+  if(!['shopibag-karten.json','shopibag-einkaufslisten.json'].includes(attachmentName))throw Error('Ungültiger PDF-Anhang.');
+  const data=payload==null?null:bytes(JSON.stringify(payload));if(data&&data.length>MAX)throw Error('Zu viele Karten. Bitte in kleineren Gruppen exportieren.');
   const parts=[],offsets=[0];let length=0;
   const push=b=>{if(typeof b==='string')b=bytes(b);parts.push(b);length+=b.length;};
   function obj(id,body,stream){offsets[id]=length;push(id+' 0 obj\n'+body);if(stream){push('\nstream\n');push(stream);push('\nendstream');}push('\nendobj\n');}
   push('%PDF-1.7\n');push(new Uint8Array([37,226,227,207,211,10]));
-  obj(1,'<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles << /Names [(shopibag-karten.json) 4 0 R] >> >> >>');
-  obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+i*3)+' 0 R').join(' ')+'] >>');
-  obj(3,'<< /Type /EmbeddedFile /Subtype /application#2Fjson '+marker+data.length+' >>',data);
-  obj(4,'<< /Type /Filespec /F (shopibag-karten.json) /UF (shopibag-karten.json) /EF << /F 3 0 R >> >>');
-  pages.forEach((p,i)=>{const n=5+i*3;obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');obj(n+1,'<< /Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpeg.length+' >>',p.jpeg);const commands=bytes('q 595 0 0 842 0 0 cm /Im0 Do Q\n');obj(n+2,'<< /Length '+commands.length+' >>',commands);});
+  const first=data?5:3;
+  obj(1,'<< /Type /Catalog /Pages 2 0 R'+(data?' /Names << /EmbeddedFiles << /Names [('+attachmentName+') 4 0 R] >> >>':'')+' >>');
+  obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(first+i*3)+' 0 R').join(' ')+'] >>');
+  if(data){obj(3,'<< /Type /EmbeddedFile /Subtype /application#2Fjson '+marker+data.length+' >>',data);
+  obj(4,'<< /Type /Filespec /F ('+attachmentName+') /UF ('+attachmentName+') /EF << /F 3 0 R >> >>');}
+  pages.forEach((p,i)=>{const n=first+i*3;obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+(n+1)+' 0 R >> >> /Contents '+(n+2)+' 0 R >>');obj(n+1,'<< /Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpeg.length+' >>',p.jpeg);const commands=bytes('q 595 0 0 842 0 0 cm /Im0 Do Q\n');obj(n+2,'<< /Length '+commands.length+' >>',commands);});
   const xref=length;push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
   if(length>MAX)throw Error('Die PDF ist zu groß. Bitte weniger Karten auswählen.');return new Blob(parts,{type:'application/pdf'});
 }
-function extract(buffer){const a=new Uint8Array(buffer);if(a.length>MAX)throw Error('Die Datei ist zu groß.');const head=new TextDecoder('latin1').decode(a.subarray(0,Math.min(a.length,65536)));if(!head.startsWith('%PDF-'))throw Error('Keine gültige PDF.');const m=/\n3 0 obj\n<< \/Type \/EmbeddedFile \/Subtype \/application#2Fjson \/ShopiBagTransfer true \/Length ([0-9]{1,9}) >>\nstream\n/.exec(head);if(!m)throw Error('Diese PDF enthält keine ShopiBag-Karten. Bitte das unveränderte Original verwenden.');const start=m.index+m[0].length,n=Number(m[1]);if(n<2||n>MAX||start+n+18>a.length||new TextDecoder().decode(a.subarray(start+n,start+n+18))!=='\nendstream\nendobj\n')throw Error('Die PDF-Kartendaten sind beschädigt.');return JSON.parse(dec.decode(a.subarray(start,start+n)));}
+function extract(buffer,limit=MAX){const a=new Uint8Array(buffer);if(a.length>MAX)throw Error('Die Datei ist zu groß.');const head=new TextDecoder('latin1').decode(a.subarray(0,Math.min(a.length,65536)));if(!head.startsWith('%PDF-'))throw Error('Keine gültige PDF.');const m=/\n3 0 obj\n<< \/Type \/EmbeddedFile \/Subtype \/application#2Fjson \/ShopiBagTransfer true \/Length ([0-9]{1,9}) >>\nstream\n/.exec(head);if(!m)throw Error('Diese PDF enthält keine ShopiBag-Karten. Bitte das unveränderte Original verwenden.');const start=m.index+m[0].length,n=Number(m[1]);if(n<2||n>limit||start+n+18>a.length||new TextDecoder().decode(a.subarray(start+n,start+n+18))!=='\nendstream\nendobj\n')throw Error('Die PDF-Kartendaten sind beschädigt.');return JSON.parse(dec.decode(a.subarray(start,start+n)));}
 async function read(file){if(!file||file.size>MAX)throw Error('Die Datei ist zu groß (maximal 100 MB).');const first=new TextDecoder().decode(await file.slice(0,5).arrayBuffer());return first==='%PDF-'?extract(await file.arrayBuffer()):JSON.parse(await file.text());}
 function fit(ctx,t,max){t=String(t||'');if(ctx.measureText(t).width<=max)return t;while(t.length>1&&ctx.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';}
 function loadImage(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Ein Kartenbild konnte nicht gelesen werden.'));im.src=src;});}

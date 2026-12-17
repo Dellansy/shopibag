@@ -1,4 +1,4 @@
-# ShopiBag 6.3.0 – Automatisches Ausfüllen
+# ShopiBag 6.3.4 – Automatisches Ausfüllen
 
 ## Einrichten
 
@@ -80,7 +80,7 @@ und https://developer.android.com/reference/android/service/autofill/AutofillSer
 - Zugang ändern/löschen, App sperren/neu starten; keine veralteten Zugangsdaten anbieten.
 - Weiterhin Karten, Bluetooth-Synchronisation, Katalog, Einkaufslisten und Zurück-Taste testen.
 
-69 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
+73 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
 Unicode-Master-Passwort, falsches Passwort, manipulierte Daten, Host-Matching und
 verschlüsselte Migration. Android SDK und Gerät sind in der Entwicklungsumgebung
 nicht vorhanden; der vollständige APK-Build und die realen Android-Tests stehen aus.
@@ -135,3 +135,7 @@ Master-Passwort, Wiederholung, Sicherungs-Passwörter und Zugangseditor sind sta
 Autofill nutzt ausschließlich den zuletzt ausgewählten Tresor. Der native Dienst bindet die Freigabe-Anfrage an dessen ID; beim Wechsel wird eine ausstehende Freigabe für einen anderen Tresor abgelehnt. Die Zuordnung zu Browser, HTTPS-Domain und Formularfeldern bleibt unverändert. Jeder Tresor besitzt eine getrennte verschlüsselte Datei sowie einen eigenen Android-Keystore-Alias und eigene biometrische Einstellungen. Der alte Tresor „Privat“ behält seinen bisherigen Dateipfad und Keystore-Alias. Nach Import eines Backups in einen neuen Tresor muss dessen Biometrie separat eingerichtet werden. Auf dem Gerät sind Tresornamen und ausgewählte ID unverschlüsselte Verwaltungsdaten.
 
 Gerätetest: zwei Tresore mit verschiedenen Master-Passwörtern und Testzugängen derselben Domain anlegen; Autofill darf jeweils nur den ausgewählten Tresor verwenden. Nach einem Wechsel erneut entsperren. Prüfen, dass ein Import einen neuen Tresor erstellt und kein bestehender verändert wird. Native Android-Ausführung und Keystore-Verhalten sind noch nicht praktisch verifiziert.
+
+## Kategorien ab 6.3.1
+
+Das verschlüsselte JSON-Payload unterstützt neben dem alten Array ein Objekt mit `schema: 2`, `entries` und `categories`. Der native Tresor liest beide Varianten; Autofill nutzt ausschließlich die Einträge, nicht die Filter. AES-GCM, PBKDF2, pro-Tresor-Schlüssel und geprüfte Ziel-Domain bleiben unverändert. Alte Sicherungen sind importierbar; alte Apps können neu gespeicherte Schema-2-Sicherungen nicht öffnen. Lokale Java/WebCrypto-Tests prüfen die Entschlüsselung beider Payloads; die tatsächliche Android-JSON-Verarbeitung und Autofill auf dem Gerät müssen noch geprüft werden.

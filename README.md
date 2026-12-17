@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.3.0
+# 🐝 ShopiBag 6.3.4
 
 **Kleine Biene. Große Ordnung.**
 
@@ -77,7 +77,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.3.0, versionCode 60300.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.3.4, versionCode 60304.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -130,13 +130,12 @@ Verlassen und nach Inaktivität.
 
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die Version 6.3.0 basiert auf dem vollständigen Quellcode 6.2.8. Lokal wurden
-69 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
-Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
-Schutz vor veralteten Speichervorgängen, Tresortrennung und Auswahl). Der vollständige Android-Build,
-die neue Tresor-Oberfläche und die Biometrie wurden in dieser Version noch nicht
-auf einem realen Gerät geprüft. Vor der Nutzung mit echten Zugangsdaten einen Test mit fiktiven
-Zugangsdaten durchführen. Keine unabhängige Sicherheitsprüfung durchgeführt.
+Die Version 6.3.4 basiert auf dem vollständigen Quellcode 6.3.3 und benennt die Überschrift der Produktauswahl in „Produktkatalog“ um. Lokale Tests prüfen
+auch den PDF-Import mit mehreren Listen, Sonderzeichen, fehlerhaften Dateien und
+Zusammenführung anhand der bisherigen Listen-IDs. 79 lokale Tests erfolgreich;
+PDF-Export und Rückimport von zwei Listen in Chromium praktisch geprüft. Der Android-APK-Build und der praktische
+WhatsApp-Teiledialog auf einem Gerät sind noch nicht geprüft. Keine unabhängige
+Sicherheitsprüfung durchgeführt. Vor dem Update wichtige Daten sichern.
 
 Lizenz und Drittanbieterhinweise: `LICENSE`, `THIRD_PARTY_NOTICES.md` sowie die
 Rechtstexte in `public/`. npm und Gradle laden Drittanbieterabhängigkeiten separat.
@@ -169,3 +168,25 @@ Master-Passwort, Wiederholung, Sicherungs-Passwörter und Zugangseditor sind sta
 - Import prüft das Master-Passwort der Sicherung und legt einen neuen Tresor an. Andere Tresore bleiben unverändert. Exportdateien enthalten nur den geöffneten Tresor; der Name erscheint im Dateinamen.
 - Autofill verwendet nur den zuletzt ausgewählten Tresor und erfordert weiterhin Freigabe. Biometrie pro Tresor einrichten; die biometrische Einrichtung ist nicht Teil einer Sicherung. Tresornamen und Auswahl sind lokale, unverschlüsselte Verwaltungsdaten, keine Zugangsdaten.
 - Vor dem Update unbedingt verschlüsselte Sicherung erstellen. Kein Downgrade auf die Ein-Tresor-Version mit mehreren Tresoren, da diese die neuen Tresore nicht kennt. Auf einem Testgerät Migration, zwei unterschiedliche Master-Passwörter, getrennte Biometrie, Wechsel, Import, Export und Autofill mit fiktiven Daten prüfen.
+
+### Tresor-Kategorien (6.3.1)
+
+Nach dem Entsperren erscheinen dieselben horizontalen Filter-Chips wie in der Tasche. Suche und Filter wirken gemeinsam. Unter ⋮ → Kategorien verwalten können Kategorien erstellt, umbenannt, im Filter ausgeblendet oder (wenn unbenutzt) gelöscht werden. Beim Erstellen/Bearbeiten eines Zugangs ist die Kategorie optional, auch eigene Kategorien sind dort anlegbar. Alte Zugänge bleiben erhalten und erscheinen unter „Ohne Kategorie“. Kategorien und Sichtbarkeit sind pro Tresor verschlüsselt gespeichert und Bestandteil seiner Sicherung.
+
+Sicherungen aus älteren Versionen sind weiterhin importierbar. Der neue verschlüsselte Inhalt (Schema 2) wird beim nächsten Speichern erzeugt; ältere App-Versionen können diese neuen Sicherungen nicht öffnen. Vor dem Update eine separate alte Sicherung aufbewahren. Die native Autofill-Entschlüsselung unterstützt beide Inhaltsformate; die Domain- und Authentifizierungslogik bleibt unverändert. Android-Build und Gerätetest stehen aus.
+
+### Einkaufslisten exportieren und importieren (6.3.3)
+
+Einkauf → ⋮ → Einkaufslisten exportieren: Listen suchen, einzeln oder alle auswählen.
+PDF erstellen oder JSON-Sicherung erstellen, danach über WhatsApp/andere Apps teilen
+oder Datei speichern. PDF ist eine lesbare A4-Druckansicht mit Mengen, Notizen und
+Häkchen und eingebetteter JSON-Sicherung. Beide Formate enthalten die vollständigen
+ausgewählten Listendaten, einschließlich interner Löschmarkierungen; keine Karten
+oder Tresordaten. Einkauf → ⋮ → Einkaufslisten importieren (PDF / JSON) akzeptiert
+einzelne oder mehrere Listen. Bestehende Listen-IDs werden wie zuvor zusammengeführt.
+PDFs aus 6.3.2 waren reine Druckansichten und müssen neu exportiert werden.
+Nur unveränderte ShopiBag-Einkaufslisten-PDFs ab 6.3.3 werden unterstützt.
+Keine Texterkennung für fremde PDFs oder Scans.
+Text teilen bleibt unverändert. PDF maximal 20 MiB / 100 Seiten, JSON maximal 5 MB
+und 100 Listen; bei größeren Exporten kleinere Gruppen wählen. Der Android-Teiledialog
+verwendet einen privaten, begrenzten Cache-Pfad und temporäre Lesezugriffe.

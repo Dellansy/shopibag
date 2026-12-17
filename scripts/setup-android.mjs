@@ -24,8 +24,13 @@ if(!m.includes('com.android.chrome')){const browsers=`
       <package android:name="com.microsoft.emmx" />
       <package android:name="com.sec.android.app.sbrowser" />
 `;m=m.includes('</queries>')?m.replace('</queries>',browsers+'</queries>'):m.replace('</manifest>','    <queries>'+browsers+'    </queries>\n</manifest>');}
+if(!m.includes('.ShopiFiles$ShareProvider'))m=m.replace('</application>',`    <provider android:name=".ShopiFiles$ShareProvider" android:authorities="${'${applicationId}'}.shoppingexports" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shopibag_shopping_exports" />
+    </provider>
+</application>`);
  m=m.replace(/android:allowBackup="true"/,'android:allowBackup="false"');
  if(!m.includes('android:enableOnBackInvokedCallback'))m=m.replace('<application','<application android:enableOnBackInvokedCallback="true"');fs.writeFileSync(manifest,m);
-const gradle='android/app/build.gradle';let g=fs.readFileSync(gradle,'utf8');g=g.replace(/\bversionCode\s+\d+/,'versionCode 60300').replace(/\bversionName\s+"[^"]*"/,'versionName "6.3.0"');fs.writeFileSync(gradle,g);
+const gradle='android/app/build.gradle';let g=fs.readFileSync(gradle,'utf8');g=g.replace(/\bversionCode\s+\d+/,'versionCode 60304').replace(/\bversionName\s+"[^"]*"/,'versionName "6.3.4"');fs.writeFileSync(gradle,g);
 const res='android/app/src/main/res';fs.mkdirSync(path.join(res,'xml'),{recursive:true});fs.writeFileSync(path.join(res,'xml','shopibag_autofill.xml'),'<?xml version="1.0" encoding="utf-8"?>\n<autofill-service xmlns:android="http://schemas.android.com/apk/res/android" />\n');for(const dir of fs.readdirSync(res).filter(n=>n.startsWith('mipmap-'))){const d=path.join(res,dir);for(const n of fs.readdirSync(d).filter(n=>/^ic_launcher(?:_round)?\.(?:png|webp|xml)$/.test(n)))fs.rmSync(path.join(d,n));}const iconDir=path.join(res,'mipmap-xxxhdpi');fs.mkdirSync(iconDir,{recursive:true});for(const name of ['ic_launcher.png','ic_launcher_round.png'])fs.copyFileSync('public/icon-192.png',path.join(iconDir,name));
+fs.writeFileSync(path.join(res,'xml','shopibag_shopping_exports.xml'),'<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shopping-exports" path="shopping-exports/" /></paths>');
 call(['cap','sync','android']);

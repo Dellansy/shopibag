@@ -15,5 +15,6 @@
  function driveDocument(v){if(v&&v.format==='shopibag-list-v1')return validate(v);if(!v||v.format!=='shopibag-lists-v1'||!Array.isArray(v.lists)||v.lists.length>100)throw Error('Keine gültige ShopiBag-JSON-Datei. Verwende die leere ShopiBag-Vorlage oder einen Listenexport.');const lists=v.lists.map(validate);if(new Set(lists.map(x=>x.id)).size!==lists.length)throw Error('Doppelte Listen-ID in Drive-Datei.');return {format:'shopibag-lists-v1',lists};}
  function documentLists(v){v=driveDocument(v);return v.format==='shopibag-list-v1'?[v]:v.lists;}
  function mergeDocument(remote,locals){remote=driveDocument(remote);const map=new Map(locals.map(l=>[l.id,l]));const merged=documentLists(remote).map(r=>map.has(r.id)?merge(map.get(r.id),r):r);return remote.format==='shopibag-list-v1'?merged[0]:{format:'shopibag-lists-v1',lists:merged};}
- const api={clean,make,validate,merge,change,add,text,id,driveLink,driveDocument,documentLists,mergeDocument};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ShopiShoppingModel=api;
+ function exportDocument(lists){if(!Array.isArray(lists)||!lists.length)throw Error('Bitte Einkaufslisten auswählen.');return driveDocument(lists.length===1?lists[0]:{format:'shopibag-lists-v1',lists});}
+ const api={exportDocument,clean,make,validate,merge,change,add,text,id,driveLink,driveDocument,documentLists,mergeDocument};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ShopiShoppingModel=api;
 })(typeof window==='undefined'?globalThis:window);
