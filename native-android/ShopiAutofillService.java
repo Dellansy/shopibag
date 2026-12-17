@@ -25,16 +25,23 @@ public class ShopiAutofillService extends AutofillService {
     // Only fixed diagnostic messages and a timestamp, never a URL, form value or credential.
     static void diagnostic(android.content.Context c,String message){c.getSharedPreferences("shopibag-autofill-diagnostic",MODE_PRIVATE).edit().putString("message",message).putLong("time",System.currentTimeMillis()).apply();}
     @Override public void onFillRequest(FillRequest request,CancellationSignal cancel,FillCallback callback){
-        diagnostic(this,"Android hat eine Autofill-Anfrage übermittelt.");
         worker.execute(()->{
         FillResponse response=null;
         try {
+            List<FillContext> contexts=request.getFillContexts();
+            FillContext last=contexts.isEmpty()?null:contexts.get(contexts.size()-1);
+            AssistStructure st=last==null?null:last.getStructure();
+            // Returning to our own vault must not overwrite the browser diagnosis.
+            if(st!=null&&st.getActivityComponent()!=null&&getPackageName().equals(st.getActivityComponent().getPackageName())){
+                if(!cancel.isCanceled())callback.onSuccess(null);return;
+            }
+            diagnostic(this,"Android hat eine Autofill-Anfrage übermittelt.");
             if(Build.VERSION.SDK_INT<28){diagnostic(this,"Android-Version wird nicht unterstützt.");}
             else if(cancel.isCanceled()){diagnostic(this,"Android hat die Anfrage abgebrochen.");}
             else if(AutofillVault.read(this)==null){diagnostic(this,"Noch kein nativer Tresor. ShopiBag-Tresor öffnen und Zugang speichern.");}
             else {
-                List<FillContext> contexts=request.getFillContexts();AssistStructure st=contexts.isEmpty()?null:contexts.get(contexts.size()-1).getStructure();
-                AutofillTarget t=AutofillTarget.parse(this,st,message->diagnostic(this,message));
+                android.view.autofill.AutofillId trigger=Build.VERSION.SDK_INT>=29&&last!=null?last.getFocusedId():null;
+                AutofillTarget t=AutofillTarget.parse(this,st,trigger,message->diagnostic(this,message));
                 if(t!=null){
                     String token=issue(t);Intent i=new Intent(this,AutofillUnlockActivity.class).setAction("de.shopibag.app.FILL").putExtra("request",token);
                     int flags=PendingIntent.FLAG_ONE_SHOT|PendingIntent.FLAG_CANCEL_CURRENT;if(Build.VERSION.SDK_INT>=31)flags|=PendingIntent.FLAG_MUTABLE;

@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.2.3
+# 🐝 ShopiBag 6.2.6
 
 **Kleine Biene. Große Ordnung.**
 
@@ -77,7 +77,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.3, versionCode 60203.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.6, versionCode 60206.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -130,8 +130,8 @@ Verlassen und nach Inaktivität.
 
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die Version 6.2.3 basiert auf dem vollständigen Quellcode 6.2.2. Lokal wurden
-53 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
+Die Version 6.2.6 basiert auf dem vollständigen Quellcode 6.2.5. Lokal wurden
+58 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
 Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
 Schutz vor veralteten Speichervorgängen). Der vollständige Android-Build,
 Autofill-Systemdialoge und Biometrie auf einem realen Gerät sind noch nicht
@@ -144,3 +144,11 @@ Rechtstexte in `public/`. npm und Gradle laden Drittanbieterabhängigkeiten sepa
 ### Bluetooth-Verbindung entfernen (6.1.7)
 
 Beim Entfernen der Verbindung verschwindet die empfangene Liste auf dem beitretenden Gerät. Auf dem bereitstellenden Gerät bleibt die ursprüngliche Liste erhalten. Pausieren und vorübergehende Funkunterbrechungen behalten die Liste; andere Einkaufslisten und der Katalog bleiben unberührt. Nicht abgeglichene Änderungen in der entfernten Kopie gehen verloren.
+
+### Tresor-Menü (6.2.5)
+
+Nach dem Entsperren: ⋮ oben rechts → Automatisch ausfüllen oder Tresor-Sicherung. Die Bereiche öffnen sich oberhalb der Zugänge; bei Sperre werden Menü und Einstellungen ausgeblendet. Autofill bleibt als Android-Dienst unabhängig von der Oberfläche aktiv. Nur bei einem noch nicht eingerichteten Tresor steht der verschlüsselte Import zur Ersteinrichtung zur Verfügung. Beim Dateiauswahldialog kann der Tresor automatisch sperren; die ausgewählte verschlüsselte Sicherung kann nach erneuter Anmeldung geprüft werden.
+
+### Katalog-Plus (6.2.6)
+
+Beim Übernehmen eines unbekannten Einkaufslistenprodukts erscheint nur das Pluszeichen. Die farbliche Markierung, die Übernahme und die übrigen Aktionen bleiben unverändert.

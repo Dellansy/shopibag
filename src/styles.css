@@ -94,3 +94,6 @@
 
 /* Browser preference follows the selected app theme. */
 .browser-settings select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--ink);background:#fff;}
+
+/* Vault settings are accessible only from the unlocked header menu. */
+.vault-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 20px;position:relative}.vault-page .vault-title-row h1{margin:0}.vault-menu-wrap{position:relative;flex:none}.vault-menu-wrap.menu-open{z-index:42}.vault-menu-toggle{position:relative;z-index:2;min-width:42px;min-height:42px;font-size:27px;line-height:1}.vault-menu-dismiss{position:fixed;inset:0;border:0;background:transparent;z-index:1;cursor:default}.vault-menu{position:absolute;top:calc(100% + 6px);right:0;width:min(250px,calc(100vw - 32px));padding:6px;display:grid;gap:2px;z-index:3;border:1px solid var(--border);border-radius:15px;background:#fff;box-shadow:0 12px 36px #17263826}.vault-settings-panel{margin:12px 0}.vault-settings-panel>.vault-entry{margin-top:8px}.vault-settings-panel h2:first-child{margin-top:0}

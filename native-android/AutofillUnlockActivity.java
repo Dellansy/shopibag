@@ -32,7 +32,11 @@ public class AutofillUnlockActivity extends Activity {
             if(!enroll){if(!"de.shopibag.app.FILL".equals(getIntent().getAction())){finish();return;}
                 AutofillTarget expected=ShopiAutofillService.consume(getIntent().getStringExtra("request"));
                 AssistStructure structure=getIntent().getParcelableExtra(AutofillManager.EXTRA_ASSIST_STRUCTURE);
-                target=AutofillTarget.parse(this,structure);if(expected==null||!expected.same(target)){finish();return;}}
+                if(expected==null){ShopiAutofillService.diagnostic(this,"Autofill-Freigabe abgelaufen. Anmeldefeld erneut antippen.");finish();return;}
+                // Re-parse the framework-provided AssistStructure using the original
+                // trigger ID, then compare the origin, browser and all field IDs.
+                target=AutofillTarget.parse(this,structure,expected.trigger,message->ShopiAutofillService.diagnostic(this,message));
+                if(!expected.same(target)){if(target!=null)ShopiAutofillService.diagnostic(this,"Autofill-Ziel hat sich geändert. Anmeldefeld erneut antippen.");finish();return;}}
             blob=AutofillVault.read(this);if(blob==null){finish();return;}screen();expiry.postDelayed(expire,120_000);
         }catch(Exception e){finish();}
     }

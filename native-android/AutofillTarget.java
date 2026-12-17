@@ -24,8 +24,8 @@ final class AutofillTarget {
         PINS.put("com.microsoft.emmx","01E1999710A82C2749B4D50C445DC85D670B6136089D0A766A73827C82A1EAC9");
         PINS.put("com.sec.android.app.sbrowser","34DF0E7A9F1CF1892E45C056B4973CD81CCF148A4050D11AEA4AC5A65F900A42");
     }
-    final String pkg,host;final AutofillId username,password;
-    AutofillTarget(String pkg,String host,AutofillId username,AutofillId password){this.pkg=pkg;this.host=host;this.username=username;this.password=password;}
+    final String pkg,host;final AutofillId username,password,trigger;
+    AutofillTarget(String pkg,String host,AutofillId username,AutofillId password,AutofillId trigger){this.pkg=pkg;this.host=host;this.username=username;this.password=password;this.trigger=trigger;}
     private static boolean trusted(Context c,String pkg){
         String pin=PINS.get(pkg);if(pin==null||Build.VERSION.SDK_INT<28)return false;
         try {
@@ -66,19 +66,21 @@ final class AutofillTarget {
         for(int i=0;i<n.getChildCount()&&!s.unsafe;i++)walk(n.getChildAt(i),host,inheritedScheme,s,depth+1,group);
     }
     private static AutofillTarget rejected(java.util.function.Consumer<String> reason,String message){reason.accept(message);return null;}
-    static AutofillTarget parse(Context c,AssistStructure st){return parse(c,st,ignored->{});}
-    static AutofillTarget parse(Context c,AssistStructure st,java.util.function.Consumer<String> reason){
+    static AutofillTarget parse(Context c,AssistStructure st,AutofillId trigger,java.util.function.Consumer<String> reason){
         if(st==null||Build.VERSION.SDK_INT<28||st.getActivityComponent()==null)return rejected(reason,"Browser hat keine auswertbare Formularstruktur übermittelt.");
         String pkg=st.getActivityComponent().getPackageName();if(!trusted(c,pkg))return rejected(reason,"Browser oder Signatur nicht in der geprüften Liste.");
         Scan s=new Scan();for(int i=0;i<st.getWindowNodeCount()&&!s.unsafe;i++)walk(st.getWindowNodeAt(i).getRootViewNode(),null,null,s,0,++s.groups);
-        if(s.unsafe)return rejected(reason,"Formularstruktur zu groß oder verschachtelt.");Field focus=null;for(Field f:s.fields)if(f.focused){if(focus!=null)return rejected(reason,"Mehrere aktive Felder gemeldet.");focus=f;}
-        if(focus==null)return rejected(reason,"Kein aktives, eindeutig erkennbares Anmeldefeld.");
+        if(s.unsafe)return rejected(reason,"Formularstruktur zu groß oder verschachtelt.");
+        // Chrome virtual input nodes need not carry ViewNode.isFocused(). Android
+        // 10+ supplies the actual field that triggered the fill request.
+        Field focus=AutofillCore.selectFocus(s.fields,trigger,f->f.id,f->f.focused);
+        if(focus==null)return rejected(reason,trigger==null?"Kein aktives, eindeutig erkennbares Anmeldefeld.":"Android meldet ein Feld, das nicht eindeutig als Anmeldefeld erkannt wurde.");
         if(focus.host==null)return rejected(reason,"Browser hat keine überprüfbare HTTPS-Domain für das Feld geliefert.");
         if(focus.kind==3)return rejected(reason,"Registrierungs-, Bestätigungs- oder Einmalcodefeld.");
         AutofillId user=null,pass=null;
         for(Field f:s.fields){if(f.group!=focus.group||!focus.host.equals(f.host))continue;if(f.kind==3)return rejected(reason,"Anmelde- und Registrierungsfelder nicht eindeutig getrennt.");if(f.kind==1){if(user!=null&&!user.equals(f.id))return rejected(reason,"Mehrere mögliche Benutzernamenfelder.");user=f.id;}if(f.kind==2){if(pass!=null&&!pass.equals(f.id))return rejected(reason,"Mehrere mögliche Passwortfelder.");pass=f.id;}}
-        return user==null&&pass==null?rejected(reason,"Keine passenden Anmeldefelder."):new AutofillTarget(pkg,focus.host,user,pass);
+        return user==null&&pass==null?rejected(reason,"Keine passenden Anmeldefelder."):new AutofillTarget(pkg,focus.host,user,pass,focus.id);
     }
-    boolean same(AutofillTarget t){return t!=null&&pkg.equals(t.pkg)&&host.equals(t.host)&&Objects.equals(username,t.username)&&Objects.equals(password,t.password);}
+    boolean same(AutofillTarget t){return t!=null&&pkg.equals(t.pkg)&&host.equals(t.host)&&Objects.equals(username,t.username)&&Objects.equals(password,t.password)&&Objects.equals(trigger,t.trigger);}
     AutofillId[] ids(){return username==null?new AutofillId[]{password}:password==null?new AutofillId[]{username}:new AutofillId[]{username,password};}
 }

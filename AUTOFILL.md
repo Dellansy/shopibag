@@ -1,4 +1,4 @@
-# ShopiBag 6.2.3 – Automatisches Ausfüllen
+# ShopiBag 6.2.6 – Automatisches Ausfüllen
 
 ## Einrichten
 
@@ -6,7 +6,7 @@
    wenn die App mit demselben Signaturschlüssel aktualisiert werden kann.
 2. ShopiBag öffnen, zum **Tresor** wechseln. Der vorhandene verschlüsselte Tresor wird
    einmalig in den nativen privaten Speicher übernommen; das Master-Passwort bleibt gleich.
-3. Unter **Automatisch ausfüllen** → **Autofill in Android einrichten** die
+3. Tresor entsperren, oben rechts **⋮** öffnen. Unter **Automatisch ausfüllen** → **Autofill in Android einrichten** die
    Android-Systemauswahl bestätigen. Alternativ Android-Einstellungen → Passwörter /
    automatisch ausfüllen → bevorzugter Dienst. Android 9+ und ein Gerät mit Autofill-Unterstützung. Nach der einmaligen
    Auswahl erscheint „Autofill aktiv“; keine weitere Aktivierung in der App nötig.
@@ -88,8 +88,8 @@ Keine unabhängige Sicherheitsprüfung. Zunächst mit Testdaten ausprobieren.
 
 ## Diagnose (6.2.1)
 
-Im Tresor „Autofill-Diagnose starten“ drücken, im Browser das Anmeldefeld antippen,
-zu ShopiBag zurückkehren und „Diagnose anzeigen“ wählen. Keine Anfrage bedeutet,
+Im entsperrten Tresor ⋮ → „Automatisch ausfüllen“ → „Autofill-Diagnose starten“ drücken, im Browser das Anmeldefeld antippen,
+zu ShopiBag zurückkehren, erneut entsperren und im selben Menü „Diagnose anzeigen“ wählen. Keine Anfrage bedeutet,
 dass Android den Dienst nicht aufgerufen hat (z. B. Browser-Einstellung oder
 fehlende Browser-Unterstützung). Bei fehlendem HTTPS-Host oder unklaren Feldern
 bleibt die Sicherheitsprüfung aktiv. Die Diagnose speichert nur feste Statusmeldungen
@@ -111,3 +111,17 @@ Chrome-/Samsung-Installationen sowie die Android-Standardoption angeboten. Ist
 fest ausgewählter Browser nicht installiert oder deaktiviert, wird ein Hinweis
 angezeigt. Androids Standardbrowser und Autofill-Dienst werden nicht geändert.
 Die Browserwahl allein garantiert keine Autofill-Kompatibilität.
+
+## Autofill-Feldfokus ab 6.2.4
+
+Android 10+ liefert die ID des Autofill auslösenden Feldes über FillContext.getFocusedId().
+ShopiBag verwendet diese ID statt ausschließlich ViewNode.isFocused(). Auf Android 9
+bleibt die eindeutige Fokusmarkierung erforderlich. Die ID wird auch beim Entsperren
+erneut gegen die Formularstruktur geprüft. Unbekannte oder mehrdeutige Feld-IDs werden
+abgelehnt; HTTPS, exakte Domain und Browser-Signatur bleiben verpflichtend. Die eigene
+ShopiBag-Oberfläche überschreibt die Browser-Diagnose nicht. Die konkrete Ursache auf
+dem Nutzergerät und die Wirkung dieses Fixes sind erst mit einem Gerätetest bestätigt.
+
+## Tresor-Menü ab 6.2.5
+
+Autofill-Einstellungen, Biometrieverwaltung, Diagnose und Sicherung befinden sich im entsperrten Tresor unter ⋮ oben rechts. Das Sperren schließt die Menüs, deaktiviert aber nicht den Android-Autofill-Dienst. Ein bestehender Tresor kann nur nach Entsperrung exportiert oder um importierte Einträge ergänzt werden. Ohne bestehenden Tresor ist der verschlüsselte Wiederherstellungsimport weiterhin möglich.
