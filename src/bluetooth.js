@@ -25,6 +25,18 @@
   window.addEventListener('focus',resume);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume();});setInterval(()=>{if(!document.hidden)refresh();},2000);resume();
  }
  function changed(){if(applying||!api||!window.Capacitor?.Plugins?.ShopiBluetooth)return;if(snapshot.enabled){const remote=parse(snapshot.payload),local=remote&&api.find(remote.id);if(local){try{plugin().submit({token:snapshot.token,payload:serialize(local)}).then(()=>refresh()).catch(e=>{error=e.message;publish(snapshot);});}catch(e){error=e.message;publish(snapshot);}}}refresh();}
+ // Pause preserves the list and the pairing; explicit removal clears only the joiner's copy.
+ async function stopConnection(discard){return perform(async()=>{
+  const p=plugin(),paused=await p.stopSync({discard:false});
+  if(!discard){apply(paused,!!snapshot.enabled);return paused;}
+  const remote=parse(paused.payload);
+  if(paused.role!=='join')apply(paused,!!snapshot.enabled);
+  // Invalidate the native token and remove its snapshot before removing the local copy.
+  // A stale submit or a later refresh can then no longer recreate the removed list.
+  const stopped=await p.stopSync({discard:true});
+  if(paused.role==='join'&&remote&&api){applying=true;try{api.remove(remote.id);}finally{applying=false;}}
+  return stopped;
+ });}
  function isShared(id){try{return snapshot.enabled&&parse(snapshot.payload)?.id===id;}catch(_){return false;}}
  window.ShopiAutoSync={attach,changed,isShared};
  function Panel({activeList,mergeList}){
@@ -34,14 +46,14 @@
   const button=(label,fn,disabled=false,cls='secondary full')=>h('button',{type:'button',className:cls,onClick:fn,disabled},label);
   function loadDevices(){return run(async()=>{const p=plugin();await p.authorize();const r=await p.devices();const d=r.devices||[];setDevices(d);setAddress(a=>d.some(x=>x.address===a)?a:d.some(x=>x.address===snapshot.address)?snapshot.address:'');if(!d.length)setMessage('Bitte zuerst die beiden Handys in Android koppeln.');});}
   function configure(){return run(async()=>{if(!address)throw Error('Bitte Gerät auswählen.');if(role==='host'&&!activeList)throw Error('Bitte gemeinsame Liste auswählen.');const p=plugin();await p.authorize();await p.authorizeNotifications();await perform(async()=>{const s=await p.configure({address,role,payload:role==='host'?serialize(activeList):''});apply(s,true);return s;});});}
-  function stop(discard){if(discard&&!window.confirm('Verbindung entfernen? Deine Einkaufsliste bleibt auf dem Handy gespeichert.'))return;return run(()=>perform(async()=>{const s=await plugin().stopSync({discard:false});apply(s,!!snapshot.enabled);return discard?plugin().stopSync({discard:true}):s;}));}
+  function stop(discard){if(discard&&!window.confirm(s.role==='join'?'Verbindung entfernen? Die empfangene Einkaufsliste wird nur auf diesem Handy entfernt. Nicht abgeglichene Änderungen daran gehen verloren. Die ursprüngliche Liste und dein Katalog bleiben erhalten.':'Verbindung entfernen? Deine ursprüngliche Einkaufsliste bleibt gespeichert.'))return;return run(async()=>{await stopConnection(discard);if(discard){setAddress('');setRole('host');}});}
   const shared=parse(s.payload);const device=devices.find(x=>x.address===s.address);
   return h('section',{className:'shopping-panel'},
     h('h2',null,'Automatische Synchronisation'),
     h('p',{className:'muted small'},'Die ausgewählte Einkaufsliste wird automatisch abgeglichen – auch bei minimierter App und gesperrtem Bildschirm, solange Android den Dienst laufen lässt. Keine Cloud. Karten, Tresor, Katalog und Vorlagen bleiben lokal.'),
-    h('p',{role:'status',className:'notice'},s.enabled?(s.running?s.status:'Dienst wird gestartet oder ist beendet'):'Pausiert'),
+    h('p',{role:'status',className:'notice'},s.enabled?(s.running?s.status:'Dienst wird gestartet oder ist beendet'):(s.address?'Pausiert':'Nicht verbunden')),
     shared&&h('p',null,'Gemeinsame Liste: '+shared.name),s.address&&h('p',{className:'muted small'},'Gerät: '+(device?.name||s.address.slice(-8))),s.lastSync>0&&h('p',{className:'muted small'},'Letzter Abgleich: '+new Date(s.lastSync).toLocaleString('de-DE')),
-    s.enabled? h(React.Fragment,null,button('Automatische Synchronisation pausieren',()=>stop(false),busy),h('p',{className:'muted small'},'Die Android-Benachrichtigung zeigt den laufenden Abgleich an. Der Hintergrunddienst kann mehr Akku benötigen.')):
+    s.enabled? h(React.Fragment,null,button('Automatische Synchronisation pausieren',()=>stop(false),busy),button('Verbindung entfernen',()=>stop(true),busy),h('p',{className:'muted small'},'Die Android-Benachrichtigung zeigt den laufenden Abgleich an. Der Hintergrunddienst kann mehr Akku benötigen.')):
     h(React.Fragment,null,button('Android-Bluetooth-Einstellungen',()=>run(()=>plugin().settings()),busy),button('Gekoppelte Geräte anzeigen',loadDevices,busy),
       h('label',null,'Vertrauenswürdiges Gerät',h('select',{value:address,disabled:busy,onChange:e=>setAddress(e.target.value)},h('option',{value:''},'Bitte auswählen'),...devices.map(d=>h('option',{key:d.address,value:d.address},d.name+' ('+d.address.slice(-5)+')')))),
       h('label',null,'Einmalige Einrichtung',h('select',{value:role,disabled:busy,onChange:e=>setRole(e.target.value)},h('option',{value:'host'},'Meine aktuelle Liste bereitstellen'),h('option',{value:'join'},'Mit gemeinsamer Liste verbinden'))),
@@ -50,5 +62,5 @@
     (message||s.error)&&h('p',{role:'alert',className:'error'},message||s.error));
  }
  window.ShopiBluetoothPanel=Panel;
- if(typeof module!=='undefined'&&module.exports)module.exports={encode,decode,serialize,parse,reconcile};
+ if(typeof module!=='undefined'&&module.exports)module.exports={encode,decode,serialize,parse,reconcile,stopConnection};
 })();

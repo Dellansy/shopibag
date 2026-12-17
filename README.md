@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.1.5
+# 🐝 ShopiBag 6.2.0
 
 **Kleine Biene. Große Ordnung.**
 
@@ -6,10 +6,12 @@ Vollständiger Quellcode der Android-App. ShopiBag verbindet Einkaufslisten,
 Kundenkarten, Gutscheine und einen verschlüsselten Passwort-Tresor. Die App
 läuft lokal mit React in einer Android-WebView (Capacitor 7) und verwendet
 native Java-Schnittstellen für Bluetooth, Hintergrundabgleich, Dateispeicherung
-und die Android-Zurück-Taste. Kein Benutzerkonto, kein eigener Server, keine
+die Android-Zurück-Taste und den Android-Autofill-Dienst. Kein Benutzerkonto, kein eigener Server, keine
 Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
 
 ## Funktionen
+
+- In der Einkaufsliste markiert ein Rahmen in der gewählten App-Farbe Produkte, die im lokalen Katalog fehlen. Lange drücken: Menge/Notizen bearbeiten oder fehlende bzw. abweichende Produktdaten unverändert in den Katalog übernehmen. Die eigentliche Produktbearbeitung erfolgt nur im Katalog.
 
 - Katalogbearbeitung: bestehende Produkte antippen, Name, Kategorie und Symbol ändern oder nach Bestätigung aus dem Katalog löschen. Änderungen werden an gleichnamigen aktiven Listeneinträgen übernommen; Vorlagen bleiben unverändert.
 
@@ -25,6 +27,9 @@ Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
   Mehrfachauswahl und Kartenexport/-import.
 - Separater Passwort-Tresor mit Master-Passwort, verschlüsselter Speicherung,
   optionaler Kartenverknüpfung und verschlüsselter Sicherung.
+- Optionaler Android-Autofill-Dienst (Android 9+): exakter HTTPS-Domain-Abgleich
+  in überprüften Browsern, Master-Passwort oder optional starke Biometrie
+  über Android Keystore. Anleitung und Grenzen: [AUTOFILL.md](AUTOFILL.md).
 - Automatischer bidirektionaler Bluetooth-Abgleich einer ausdrücklich ausgewählten
   gemeinsamen Einkaufsliste mit einem gekoppelten Gerät. Kein manuelles Senden
   oder Empfangen. Nativer Vordergrunddienst mit sichtbarer Benachrichtigung
@@ -70,7 +75,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.1.5, versionCode 60105.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.0, versionCode 60200.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -114,16 +119,17 @@ beim Zurückgehen erhalten bleiben, sofern der Dienst aktiv ist.
 
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die ursprünglichen App-Quellen und Produktgrafiken wurden aus einem früheren
-GitHub-Pages-Build der Version 5.4 wiederhergestellt und mit den Android-Updates
-6.0, 6.1, 6.1.1 und 6.1.2 direkt zusammengeführt. Die aktiven Regressionstests sind
-integriert und wurden lokal ausgeführt: 30 bestanden, 0 fehlgeschlagen. Die
-Produktdaten-Übernahme wurde zusätzlich in der UI mit simuliertem Bluetooth-
-Empfang, abweichendem lokalem Katalog und nachträglichen Änderungen geprüft. Die
-historische Google-Drive-Integration und ihre spezifischen Integrationstests
-sind nicht mehr enthalten. Alle aktuellen UI-, Karten-, Listen-, Modell-,
-Tresor- und Navigationsprüfungen bleiben aktiv. Die Android-APK dieses Stands
-muss noch in GitHub Actions kompiliert und auf Geräten geprüft werden.
+Die Version 6.2.0 basiert auf dem vollständigen Quellcode 6.1.7. Lokal wurden
+44 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
+Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
+Schutz vor veralteten Speichervorgängen). Der vollständige Android-Build,
+Autofill-Systemdialoge und Biometrie auf einem realen Gerät sind noch nicht
+getestet. Vor der Nutzung mit echten Zugangsdaten einen Test mit fiktiven
+Zugangsdaten durchführen. Keine unabhängige Sicherheitsprüfung durchgeführt.
 
 Lizenz und Drittanbieterhinweise: `LICENSE`, `THIRD_PARTY_NOTICES.md` sowie die
 Rechtstexte in `public/`. npm und Gradle laden Drittanbieterabhängigkeiten separat.
+
+### Bluetooth-Verbindung entfernen (6.1.7)
+
+Beim Entfernen der Verbindung verschwindet die empfangene Liste auf dem beitretenden Gerät. Auf dem bereitstellenden Gerät bleibt die ursprüngliche Liste erhalten. Pausieren und vorübergehende Funkunterbrechungen behalten die Liste; andere Einkaufslisten und der Katalog bleiben unberührt. Nicht abgeglichene Änderungen in der entfernten Kopie gehen verloren.

@@ -7,7 +7,10 @@ public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle savedInstanceState){
         registerPlugin(ShopiBluetooth.class);
         registerPlugin(ShopiFiles.class);
+        registerPlugin(ShopiAutofill.class);
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 26 && getBridge()!=null && getBridge().getWebView()!=null)
+            getBridge().getWebView().setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             private boolean dispatching;
             @Override public void handleOnBackPressed() {
