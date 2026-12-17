@@ -41,6 +41,69 @@ jobs:
           node ../patch/apply-android.mjs --dry-run
           node ../patch/apply-android.mjs
 
+      - name: Adapt regression tests to Android
+        shell: bash
+        run: |
+          node <<'SHOPIBAG_TEST_PATCH'
+          // Adapt the known ShopiBag 5.4 tests after applying the Android source patch.
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const read = p => fs.readFileSync(p, 'utf8');
+          const write = (p, s) => fs.writeFileSync(p, s);
+          function once(s, from, to) {
+            assert.equal(s.split(from).length, 2, 'Expected one source anchor: ' + from);
+            return s.replace(from, to);
+          }
+          function edit(p, fn) { write(p, fn(read(p))); }
+          // Preserve all card/category/selection/scan/navigation assertions. Simulate
+          // the Android bridge, not the browser display-mode heuristic.
+          for (const name of ['categories','category-visibility','favorites-ui','modules','multi-select','navigation-shopping','scan-view','transfer']) {
+            edit('tests/'+name+'.test.cjs', s => once(s, 'window:{matchMedia:()=>mode,', "window:{Capacitor:{getPlatform:()=>mode.matches?'android':'web'},matchMedia:()=>mode,"));
+          }
+          edit('tests/favorites-ui.test.cjs', s => {
+            s=once(s, `assert(fs.readFileSync('public/sw.js','utf8').includes("'./"+file+"'"));`, `assert(!fs.existsSync('public/sw.js'));`);
+            // The download page, not the embedded browser fallback, is now the public entry point.
+            return once(s, "assert(texts(r).includes('ShopiBag installieren'));assertLegalLinks(r);", "assert.equal(findClass(r,'wallet-card').length,0);assertLegalLinks(r);assert(fs.readFileSync('download/index.html','utf8').includes('Android-App herunterladen'));");
+          });
+          edit('tests/license.test.cjs', s => {
+            s=once(s,"const sw=fs.readFileSync('public/sw.js','utf8');", "assert(!fs.existsSync('public/sw.js'));\nassert(!fs.existsSync('public/manifest.webmanifest'));");
+            s=once(s,"assert(sw.includes('./'+file),file+' offline');", "assert(build.includes(file) || (file.startsWith('vendor/react') && build.includes(\"p+'-LICENSE.txt'\")),file+' bundled');");
+            return s.replace('and offline cache','and bundled licenses');
+          });
+          edit('tests/shopping.test.cjs',s=>{
+            s=once(s,"const sw=fs.readFileSync('public/sw.js','utf8');", "assert(!fs.existsSync('public/sw.js'));assert(fs.readFileSync('scripts/build.mjs','utf8').includes(\"cp('public','dist',{recursive:true})\"));");
+            s=once(s,"assert(sw.includes('./products/'+code+'.svg'));",'');
+            return s.replace('catalog assets and offline cache','bundled catalog assets');
+          });
+          // Retire only the obsolete Google OAuth/Picker integration test, replacing its
+          // relevant local-list/privacy coverage below; all other test files remain active.
+          fs.mkdirSync('legacy-tests',{recursive:true});
+          fs.renameSync('tests/drive-link.test.cjs','legacy-tests/drive-link.test.cjs.disabled');
+          edit('tests/shopping-ui.test.cjs',s=>{
+            s=once(s,"ctx.window.ShopiDrive={connected:()=>false,configured:()=>false};", "ctx.window.ShopiBluetoothPanel=()=>null;");
+            s=once(s,"assert(find(r,'Neue Einkaufsliste'));find(r,'Listenname')", "assert(find(r,'Neue Einkaufsliste'));assert(!txt(r).includes('Google Drive'));assert(!find(r,'Google-Drive-Dateilink'));find(r,'Listenname')");
+            s=once(s,"button(r,'Google Drive – Einkaufslisten')", "button(r,'Bluetooth')");
+            s=once(s,"assert.equal(nav.view,'cloud')", "assert.equal(nav.view,'bluetooth')");
+            s=once(s,'ctx.window.ShopiCloud','ctx.window.ShopiBluetoothPanel');
+            s=once(s,"assert.equal(flatten(r).filter(n=>n.type===ctx.window.ShopiBluetoothPanel).length,1);", `const panel=flatten(r).filter(n=>n.type===ctx.window.ShopiBluetoothPanel);assert.equal(panel.length,1);assert.equal(panel[0].props.activeList.id,secondList);assert.equal(typeof panel[0].props.mergeList,'function');assert(!Object.hasOwn(panel[0].props.activeList,'fileId'));assert(!Object.hasOwn(panel[0].props.activeList,'resourceKey'));assert(!txt(r).includes('Google Drive'));`);
+            return s.replace('Drive connection settings','Bluetooth settings').replace('PASS: Google Drive menu','PASS: Bluetooth menu');
+          });
+          // Verify the real public download page and no PWA/Drive bootstrap.
+          write('tests/android-download.test.cjs', `const assert=require('node:assert/strict');
+          const fs=require('node:fs');
+          const html=fs.readFileSync('download/index.html','utf8');
+          assert.match(html, /href="\\.\\/ShopiBag\\.apk" download>Android-App herunterladen<\\/a>/);
+          assert(!/serviceWorker|manifest\\.webmanifest|beforeinstallprompt/.test(html));
+          const index=fs.readFileSync('public/index.html','utf8');
+          assert(!/drive-config\\.js|src="\\.\\/drive\\.js"|rel="manifest"/.test(index));
+          assert(index.includes('bluetooth.js'));
+          assert(!fs.existsSync('public/sw.js'));
+          assert(!fs.existsSync('src/drive.js'));
+          console.log('PASS: APK download, no PWA or Drive bootstrap');
+          `);
+          console.log('Android regression test adaptation applied.');
+          SHOPIBAG_TEST_PATCH
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -54,9 +117,8 @@ jobs:
 
       - run: node --test tests/bluetooth.test.cjs
 
-      - name: Existing regression tests
+      - name: Android regression tests
         run: npm test
-        continue-on-error: ${{ !inputs.publish }}
 
       - run: npm run android:prepare
 
@@ -101,11 +163,23 @@ jobs:
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out site/ShopiBag.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" verify --verbose site/ShopiBag.apk
           cp download/index.html site/index.html
-          cp public/{icon-192.png,impressum.html,datenschutz.html,lizenz.html} site/
+          cp public/{icon.svg,icon-192.png,impressum.html,datenschutz.html,lizenz.html} site/
+          mkdir -p site/vendor
+          cp dist/vendor/*-LICENSE.txt site/vendor/
           cp LICENSE site/LICENSE.txt
           cp THIRD_PARTY_NOTICES.md site/THIRD_PARTY_NOTICES.txt
           cp src/styles.css site/styles.css
           touch site/.nojekyll
+          # Retire the old PWA worker without deleting IndexedDB/localStorage.
+          cat > site/sw.js <<'RETIRE_WORKER'
+          self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+          self.addEventListener('activate', event => event.waitUntil((async () => {
+            await self.clients.claim();
+            await self.registration.unregister();
+          })()));
+          RETIRE_WORKER
+          # Verify the signed package and all download/Legal links exist.
+          node -e 'const fs=require("node:fs"); for(const file of ["ShopiBag.apk","index.html","icon.svg","icon-192.png","impressum.html","datenschutz.html","lizenz.html","LICENSE.txt","THIRD_PARTY_NOTICES.txt","vendor/react-LICENSE.txt","vendor/react-dom-LICENSE.txt","vendor/jsQR-LICENSE.txt"]) if(!fs.statSync("site/"+file).size) throw Error(file);' 
 
       - uses: actions/upload-pages-artifact@v5
         if: ${{ inputs.publish }}
