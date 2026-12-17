@@ -1,11 +1,11 @@
-# ShopiBag 6.2.7 – Automatisches Ausfüllen
+# ShopiBag 6.3.0 – Automatisches Ausfüllen
 
 ## Einrichten
 
 1. Vor dem Update eine verschlüsselte Tresor-Sicherung erstellen. Nicht deinstallieren,
    wenn die App mit demselben Signaturschlüssel aktualisiert werden kann.
 2. ShopiBag öffnen, zum **Tresor** wechseln. Der vorhandene verschlüsselte Tresor wird
-   einmalig in den nativen privaten Speicher übernommen; das Master-Passwort bleibt gleich.
+   einmalig als „Privat“ registriert; das Master-Passwort bleibt gleich.
 3. Tresor entsperren, oben rechts **⋮** öffnen. Unter **Automatisch ausfüllen** → **Autofill in Android einrichten** die
    Android-Systemauswahl bestätigen. Alternativ Android-Einstellungen → Passwörter /
    automatisch ausfüllen → bevorzugter Dienst. Android 9+ und ein Gerät mit Autofill-Unterstützung. Nach der einmaligen
@@ -80,7 +80,7 @@ und https://developer.android.com/reference/android/service/autofill/AutofillSer
 - Zugang ändern/löschen, App sperren/neu starten; keine veralteten Zugangsdaten anbieten.
 - Weiterhin Karten, Bluetooth-Synchronisation, Katalog, Einkaufslisten und Zurück-Taste testen.
 
-49 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
+69 lokale automatisierte Tests bestanden, inkl. Java/WebCrypto-Interoperabilität mit
 Unicode-Master-Passwort, falsches Passwort, manipulierte Daten, Host-Matching und
 verschlüsselte Migration. Android SDK und Gerät sind in der Entwicklungsumgebung
 nicht vorhanden; der vollständige APK-Build und die realen Android-Tests stehen aus.
@@ -124,4 +124,14 @@ dem Nutzergerät und die Wirkung dieses Fixes sind erst mit einem Gerätetest be
 
 ## Tresor-Menü ab 6.2.5
 
-Autofill-Einstellungen, Diagnose und Sicherung befinden sich im entsperrten Tresor unter ⋮ oben rechts. Ab 6.2.7 ist die Biometrieverwaltung ein eigener Punkt „Profil / Fingerabdruck“; alle Bereiche öffnen als Pop-up. „Jetzt sperren“ befindet sich ebenfalls dort. Das Sperren schließt die Menüs, deaktiviert aber nicht den Android-Autofill-Dienst. Ein bestehender Tresor kann nur nach Entsperrung exportiert oder um importierte Einträge ergänzt werden. Ohne bestehenden Tresor ist der verschlüsselte Wiederherstellungsimport weiterhin möglich.
+Autofill-Einstellungen, Diagnose und Sicherung befinden sich im entsperrten Tresor unter ⋮ oben rechts. Ab 6.2.7 ist die Biometrieverwaltung ein eigener Punkt „Profil / Fingerabdruck“; alle Bereiche öffnen als Pop-up. „Jetzt sperren“ befindet sich ebenfalls dort. Das Sperren schließt die Menüs, deaktiviert aber nicht den Android-Autofill-Dienst. Seit 6.3.0 ist der Export nur nach Entsperrung möglich. Import erfolgt ausschließlich über das gesperrte Tresor-Menü als neuer, separater Tresor.
+
+### Passwortfelder und Generator (6.2.8)
+
+Master-Passwort, Wiederholung, Sicherungs-Passwörter und Zugangseditor sind standardmäßig maskiert. Über das Auge können sie vorübergehend sichtbar gemacht werden. Der native Master-Dialog bietet ebenfalls eine Anzeigeoption. Im Zugangseditor erzeugt „Passwort generieren“ lokal ein zufälliges Passwort aus 20 Zeichen (Groß-/Kleinbuchstaben, Zahlen und Sonderzeichen), ohne bestehende Werte ungefragt zu ersetzen. Erst Speichern übernimmt es verschlüsselt in den Tresor; kein Passwort wird auf einer Webseite geändert. Beim Sperren werden Eingaben und Sichtbarkeit zurückgesetzt.
+
+## Mehrere Tresore ab 6.3.0
+
+Autofill nutzt ausschließlich den zuletzt ausgewählten Tresor. Der native Dienst bindet die Freigabe-Anfrage an dessen ID; beim Wechsel wird eine ausstehende Freigabe für einen anderen Tresor abgelehnt. Die Zuordnung zu Browser, HTTPS-Domain und Formularfeldern bleibt unverändert. Jeder Tresor besitzt eine getrennte verschlüsselte Datei sowie einen eigenen Android-Keystore-Alias und eigene biometrische Einstellungen. Der alte Tresor „Privat“ behält seinen bisherigen Dateipfad und Keystore-Alias. Nach Import eines Backups in einen neuen Tresor muss dessen Biometrie separat eingerichtet werden. Auf dem Gerät sind Tresornamen und ausgewählte ID unverschlüsselte Verwaltungsdaten.
+
+Gerätetest: zwei Tresore mit verschiedenen Master-Passwörtern und Testzugängen derselben Domain anlegen; Autofill darf jeweils nur den ausgewählten Tresor verwenden. Nach einem Wechsel erneut entsperren. Prüfen, dass ein Import einen neuen Tresor erstellt und kein bestehender verändert wird. Native Android-Ausführung und Keystore-Verhalten sind noch nicht praktisch verifiziert.

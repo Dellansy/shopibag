@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.2.7
+# 🐝 ShopiBag 6.3.0
 
 **Kleine Biene. Große Ordnung.**
 
@@ -27,7 +27,7 @@ Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
   Änderungen am Katalog und anderen Listen bleiben ansonsten lokal.
 - Kundenkarten, Coupons, Gutscheine, Bilder, QR-Codes, Kategorien, Favoriten,
   Mehrfachauswahl und Kartenexport/-import.
-- Separater Passwort-Tresor mit Master-Passwort, verschlüsselter Speicherung,
+- Mehrere getrennte Passwort-Tresore mit jeweils eigenem Master-Passwort, verschlüsselter Speicherung,
   optionaler Kartenverknüpfung und verschlüsselter Sicherung.
 - Android-Autofill-Dienst (Android 9+, einmalige Systemfreigabe): exakter HTTPS-Domain-Abgleich
   in überprüften Browsern, Master-Passwort oder optional starke Biometrie
@@ -77,7 +77,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.7, versionCode 60207.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.3.0, versionCode 60300.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -130,10 +130,10 @@ Verlassen und nach Inaktivität.
 
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die Version 6.2.7 basiert auf dem vollständigen Quellcode 6.2.6. Lokal wurden
-62 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
+Die Version 6.3.0 basiert auf dem vollständigen Quellcode 6.2.8. Lokal wurden
+69 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
 Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
-Schutz vor veralteten Speichervorgängen). Der vollständige Android-Build,
+Schutz vor veralteten Speichervorgängen, Tresortrennung und Auswahl). Der vollständige Android-Build,
 die neue Tresor-Oberfläche und die Biometrie wurden in dieser Version noch nicht
 auf einem realen Gerät geprüft. Vor der Nutzung mit echten Zugangsdaten einen Test mit fiktiven
 Zugangsdaten durchführen. Keine unabhängige Sicherheitsprüfung durchgeführt.
@@ -147,7 +147,7 @@ Beim Entfernen der Verbindung verschwindet die empfangene Liste auf dem beitrete
 
 ### Tresor-Menü (6.2.5)
 
-Nach dem Entsperren: ⋮ oben rechts → Automatisch ausfüllen oder Tresor-Sicherung. Ab 6.2.7 öffnen sich die Bereiche als Pop-ups; bei Sperre werden Menü und Einstellungen ausgeblendet. Autofill bleibt als Android-Dienst unabhängig von der Oberfläche aktiv. Nur bei einem noch nicht eingerichteten Tresor steht der verschlüsselte Import zur Ersteinrichtung zur Verfügung. Beim Dateiauswahldialog kann der Tresor automatisch sperren; die ausgewählte verschlüsselte Sicherung kann nach erneuter Anmeldung geprüft werden.
+Nach dem Entsperren: ⋮ oben rechts → Automatisch ausfüllen oder Tresor-Sicherung. Ab 6.2.7 öffnen sich die Bereiche als Pop-ups; bei Sperre werden Menü und Einstellungen ausgeblendet. Autofill bleibt als Android-Dienst unabhängig von der Oberfläche aktiv. Seit 6.3.0 erscheint im gesperrten Tresor ein eigenes Menü zum Erstellen und Importieren eines neuen Tresors; bestehende Tresore werden nicht überschrieben. Export ausschließlich im entsperrten Tresor.
 
 ### Katalog-Plus (6.2.6)
 
@@ -156,3 +156,16 @@ Beim Übernehmen eines unbekannten Einkaufslistenprodukts erscheint nur das Plus
 ### Tresor-Oberfläche (6.2.7)
 
 Kompakte Zugangskarten mit Suche nach Name, Webseite, Benutzername und verknüpfter Karte. Antippen öffnet die Details mit maskiertem Passwort, Kopieren und Webseitenaufruf. Das seitliche ⋮ bietet Zugang ansehen, Webseite öffnen (falls vorhanden), Bearbeiten und Löschen. Das globale ⋮ öffnet Profil / Fingerabdruck, Autofill, Tresor-Sicherung und Jetzt sperren. Alle Dialoge schließen beim Sperren. Kein neuer Browser und keine Änderung am nativen Autofill.
+
+### Passwortfelder und Generator (6.2.8)
+
+Master-Passwort, Wiederholung, Sicherungs-Passwörter und Zugangseditor sind standardmäßig maskiert. Über das Auge können sie vorübergehend sichtbar gemacht werden. Der native Master-Dialog bietet ebenfalls eine Anzeigeoption. Im Zugangseditor erzeugt „Passwort generieren“ lokal ein zufälliges Passwort aus 20 Zeichen (Groß-/Kleinbuchstaben, Zahlen und Sonderzeichen), ohne bestehende Werte ungefragt zu ersetzen. Erst Speichern übernimmt es verschlüsselt in den Tresor; kein Passwort wird auf einer Webseite geändert. Beim Sperren werden Eingaben und Sichtbarkeit zurückgesetzt.
+
+### Mehrere Tresore (6.3.0)
+
+- Der bisherige Tresor wird beim ersten Öffnen nach dem Update als „Privat“ registriert. Die vorhandene verschlüsselte Datei, das Master-Passwort und die bisherige biometrische Einrichtung bleiben erhalten.
+- Gesperrt: „Tresor auswählen“ und ⋮ → Neuen Tresor erstellen / Tresor-Sicherung importieren. Ein neuer oder importierter Tresor startet gesperrt. Jeder Name muss eindeutig sein.
+- Entsperrt: nur der ausgewählte Tresor, kein Wechsel, kein Import, keine Neuerstellung. ⋮ → Profil / Fingerabdruck, Automatisch ausfüllen, Tresor-Sicherung (nur Export), Jetzt sperren. Zum Wechsel erst sperren.
+- Import prüft das Master-Passwort der Sicherung und legt einen neuen Tresor an. Andere Tresore bleiben unverändert. Exportdateien enthalten nur den geöffneten Tresor; der Name erscheint im Dateinamen.
+- Autofill verwendet nur den zuletzt ausgewählten Tresor und erfordert weiterhin Freigabe. Biometrie pro Tresor einrichten; die biometrische Einrichtung ist nicht Teil einer Sicherung. Tresornamen und Auswahl sind lokale, unverschlüsselte Verwaltungsdaten, keine Zugangsdaten.
+- Vor dem Update unbedingt verschlüsselte Sicherung erstellen. Kein Downgrade auf die Ein-Tresor-Version mit mehreren Tresoren, da diese die neuen Tresore nicht kennt. Auf einem Testgerät Migration, zwei unterschiedliche Master-Passwörter, getrennte Biometrie, Wechsel, Import, Export und Autofill mit fiktiven Daten prüfen.

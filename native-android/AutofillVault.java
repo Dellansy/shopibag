@@ -11,10 +11,20 @@ import java.util.Arrays;
 /** Authoritative encrypted vault in app-private storage. No plaintext on disk. */
 final class AutofillVault {
     private static final int MAX=16_000_000;
-    private static AtomicFile file(Context c){return new AtomicFile(new File(c.getNoBackupFilesDir(),"shopibag-vault-v1.json"));}
+    private static final String LEGACY="legacy";
+    private static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences("shopibag-vault-index-v1",Context.MODE_PRIVATE);}
+    private static String checkedId(String id)throws IOException {if(!LEGACY.equals(id)&&(id==null||!id.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")))throw new IOException("Ungültiger Tresor");return id;}
+    private static AtomicFile file(Context c,String id)throws Exception{return new AtomicFile(new File(c.getNoBackupFilesDir(),LEGACY.equals(checkedId(id))?"shopibag-vault-v1.json":"shopibag-vault-"+id+".json"));}
+    static synchronized String selected(Context c){return prefs(c).getString("selected","");}
+    static synchronized JSONArray list(Context c)throws Exception{return new JSONArray(prefs(c).getString("list","[]"));}
+    private static void index(Context c,JSONArray rows,String id)throws Exception{if(!prefs(c).edit().putString("list",rows.toString()).putString("selected",id).commit())throw new IOException("Tresorverwaltung konnte nicht gespeichert werden");}
+    static synchronized String name(Context c,String id)throws Exception{JSONArray rows=list(c);for(int i=0;i<rows.length();i++){JSONObject row=rows.getJSONObject(i);if(row.getString("id").equals(id))return row.getString("name");}return "Tresor";}
+    static synchronized Blob select(Context c,String id)throws Exception{JSONArray rows=list(c);for(int i=0;i<rows.length();i++)if(rows.getJSONObject(i).getString("id").equals(id)){Blob b=readId(c,id);if(b==null)throw new IOException("Tresor fehlt");index(c,rows,id);return b;}throw new IOException("Tresor nicht gefunden");}
+    static synchronized Blob create(Context c,String name,String raw)throws Exception{name=name==null?"":name.trim();if(name.isEmpty()||name.length()>80)throw new IOException("Ungültiger Name");JSONArray rows=list(c);for(int i=0;i<rows.length();i++)if(rows.getJSONObject(i).getString("name").equalsIgnoreCase(name))throw new IOException("Tresorname bereits vergeben");String id=java.util.UUID.randomUUID().toString();Blob b=new Blob(raw,id);write(c,b);rows.put(new JSONObject().put("id",id).put("name",name));index(c,rows,id);return b;}
     static final class Blob {
-        final String raw,saltText; final byte[] salt,iv,data;
-        Blob(String raw) throws Exception {
+        final String raw,saltText,id; final byte[] salt,iv,data;
+        Blob(String raw,String id) throws Exception {
+            this.id=id;
             if(raw==null||raw.length()>MAX)throw new IOException("Tresordatei zu groß");
             JSONObject b=new JSONObject(raw);
             if(!"ShopiBagVault".equals(b.optString("app"))||b.optInt("version")!=1||b.optInt("iterations")!=600000)throw new IOException("Ungültiger Tresor");
@@ -31,20 +41,23 @@ final class AutofillVault {
             } finally {Arrays.fill(plain,(byte)0);}
         }
     }
-    static synchronized Blob read(Context c)throws Exception {
-        try {byte[] bytes=file(c).readFully();if(bytes.length>MAX)throw new IOException("Tresordatei zu groß");return new Blob(new String(bytes,StandardCharsets.UTF_8));}
+    private static Blob readId(Context c,String id)throws Exception {
+        if(id.isEmpty())return null;
+        try {byte[] bytes=file(c,id).readFully();if(bytes.length>MAX)throw new IOException("Tresordatei zu groß");return new Blob(new String(bytes,StandardCharsets.UTF_8),id);}
         catch(FileNotFoundException e){return null;}
     }
+    static synchronized Blob read(Context c)throws Exception {return readId(c,selected(c));}
     static synchronized Blob initialize(Context c,String legacy)throws Exception {
-        Blob b=read(c);if(b!=null)return b;if(legacy==null||legacy.isEmpty())return null;
-        b=new Blob(legacy);write(c,b);return b;
+        if(prefs(c).contains("list"))return read(c);
+        Blob b=readId(c,LEGACY);if(b==null&&legacy!=null&&!legacy.isEmpty()){b=new Blob(legacy,LEGACY);write(c,b);}
+        JSONArray rows=new JSONArray();if(b!=null)rows.put(new JSONObject().put("id",LEGACY).put("name","Privat"));index(c,rows,b==null?"":LEGACY);return b;
     }
-    static synchronized Blob replace(Context c,String expected,String raw)throws Exception {
-        Blob old=read(c);if(!(old==null?"":old.raw).equals(expected))throw new IOException("Tresor wurde zwischenzeitlich geändert");
-        Blob next=new Blob(raw);write(c,next);return next;
+    static synchronized Blob replace(Context c,String id,String expected,String raw)throws Exception {
+        Blob old=read(c);if(old==null||!old.id.equals(id)||!old.raw.equals(expected))throw new IOException("Tresor wurde zwischenzeitlich geändert");
+        Blob next=new Blob(raw,id);write(c,next);return next;
     }
     private static void write(Context c,Blob b)throws Exception {
-        AtomicFile f=file(c);FileOutputStream stream=f.startWrite();try {stream.write(b.raw.getBytes(StandardCharsets.UTF_8));f.finishWrite(stream);}catch(Exception e){f.failWrite(stream);throw e;}
+        AtomicFile f=file(c,b.id);FileOutputStream stream=f.startWrite();try {stream.write(b.raw.getBytes(StandardCharsets.UTF_8));f.finishWrite(stream);}catch(Exception e){f.failWrite(stream);throw e;}
     }
-    static synchronized boolean current(Context c,Blob b)throws Exception {Blob now=read(c);return now!=null&&now.raw.equals(b.raw);}
+    static synchronized boolean current(Context c,Blob b)throws Exception {Blob now=read(c);return now!=null&&now.id.equals(b.id)&&now.raw.equals(b.raw);}
 }

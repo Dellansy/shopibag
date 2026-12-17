@@ -44,12 +44,14 @@ public class ShopiAutofill extends Plugin {
             }catch(Exception e){call.reject("ShopiBag ist nicht bereit.");}
         });
     }
-    private void result(PluginCall call,AutofillVault.Blob b){JSObject r=new JSObject();r.put("blob",b==null?"":b.raw);call.resolve(r);}
+    private void result(PluginCall call,AutofillVault.Blob b)throws Exception{JSObject r=new JSObject();r.put("blob",b==null?"":b.raw);r.put("selected",b==null?"":b.id);r.put("vaults",AutofillVault.list(getContext()));call.resolve(r);}
     @PluginMethod public void initialize(PluginCall call){local(call,()->result(call,AutofillVault.initialize(getContext(),call.getString("legacy",""))),true);}
-    @PluginMethod public void replace(PluginCall call){local(call,()->result(call,AutofillVault.replace(getContext(),call.getString("expected",""),call.getString("blob"))),true);}
+    @PluginMethod public void replace(PluginCall call){local(call,()->result(call,AutofillVault.replace(getContext(),call.getString("id",""),call.getString("expected",""),call.getString("blob"))),true);}
+    @PluginMethod public void selectVault(PluginCall call){local(call,()->result(call,AutofillVault.select(getContext(),call.getString("id",""))),true);}
+    @PluginMethod public void createVault(PluginCall call){local(call,()->result(call,AutofillVault.create(getContext(),call.getString("name",""),call.getString("blob"))),true);}
     private boolean autofillEnabled(){AutofillManager m=getContext().getSystemService(AutofillManager.class);return Build.VERSION.SDK_INT>=28&&m!=null&&m.isAutofillSupported()&&m.hasEnabledAutofillServices();}
     @PluginMethod public void status(PluginCall call){local(call,()->{
-        JSObject r=new JSObject();r.put("enabled",autofillEnabled());r.put("biometric",Build.VERSION.SDK_INT>=28&&AutofillBiometric.configured(getContext(),AutofillVault.read(getContext())));call.resolve(r);
+        JSObject r=new JSObject();r.put("selected",AutofillVault.selected(getContext()));r.put("enabled",autofillEnabled());r.put("biometric",Build.VERSION.SDK_INT>=28&&AutofillBiometric.configured(getContext(),AutofillVault.read(getContext())));call.resolve(r);
     },true);}
     private void clearUnlock(){unlockCall=null;unlockCancel=null;}
     private void cancelUnlock(){PluginCall pending=unlockCall;CancellationSignal c=unlockCancel;clearUnlock();if(c!=null)c.cancel();if(pending!=null)pending.reject("Fingerabdruck-Entsperrung abgebrochen.");}
@@ -70,7 +72,7 @@ public class ShopiAutofill extends Plugin {
                     key=AutofillBiometric.unlock(getContext(),b,authenticated);
                     // Validate the actual ciphertext with this key before returning it to the app.
                     b.open(key);if(!AutofillVault.current(getContext(),b))throw new IllegalStateException();
-                    JSObject response=new JSObject();response.put("key",Base64.encodeToString(key,Base64.NO_WRAP));response.put("salt",b.saltText);clearUnlock();call.resolve(response);
+                    JSObject response=new JSObject();response.put("key",Base64.encodeToString(key,Base64.NO_WRAP));response.put("salt",b.saltText);response.put("id",b.id);clearUnlock();call.resolve(response);
                 }catch(Exception e){clearUnlock();call.reject("Fingerabdruck nicht mehr gültig. Master-Passwort verwenden.");}
                 finally{if(key!=null)Arrays.fill(key,(byte)0);}
             }
@@ -91,7 +93,7 @@ public class ShopiAutofill extends Plugin {
     },false);}
     @PluginMethod public void biometrics(PluginCall call){local(call,()->{
         if(Build.VERSION.SDK_INT<28){call.reject("Biometrie benötigt Android 9 oder neuer.");return;}
-        getActivity().startActivity(new Intent(getContext(),AutofillUnlockActivity.class).setAction("de.shopibag.app.ENROLL"));call.resolve();
+        getActivity().startActivity(new Intent(getContext(),AutofillUnlockActivity.class).setAction("de.shopibag.app.ENROLL").putExtra("vaultId",AutofillVault.selected(getContext())));call.resolve();
     },false);}
     private static Intent websiteIntent(Uri url,String browser){
         Intent i=new Intent(Intent.ACTION_VIEW,url).addCategory(Intent.CATEGORY_BROWSABLE);
