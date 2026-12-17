@@ -14,20 +14,39 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    defaults:
+      run:
+        working-directory: source
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Android patch
+        uses: actions/checkout@v6
+        with:
+          path: patch
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - name: Checkout original ShopiBag 5.4.0
+        uses: actions/checkout@v6
+        with:
+          ref: f653879225149bfef34823ec026bac5ca42f2487
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
+          package-manager-cache: false
 
-      - uses: actions/setup-java@v4
+      - name: Apply Android source patch
+        run: |
+          node ../patch/apply-android.mjs --dry-run
+          node ../patch/apply-android.mjs
+
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4.0.3
 
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
@@ -43,19 +62,19 @@ jobs:
 
       - name: Build test APK
         if: ${{ !inputs.publish }}
-        working-directory: android
+        working-directory: source/android
         run: bash gradlew assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !inputs.publish }}
         with:
           name: ShopiBag-test-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: source/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
       - name: Build release APK
         if: ${{ inputs.publish }}
-        working-directory: android
+        working-directory: source/android
         run: bash gradlew assembleRelease
 
       - name: Sign release APK
@@ -88,10 +107,10 @@ jobs:
           cp src/styles.css site/styles.css
           touch site/.nojekyll
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: ${{ inputs.publish }}
         with:
-          path: site
+          path: source/site
 
   deploy:
     if: ${{ inputs.publish }}
@@ -103,7 +122,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
