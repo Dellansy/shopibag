@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.2.6
+# 🐝 ShopiBag 6.2.7
 
 **Kleine Biene. Große Ordnung.**
 
@@ -77,7 +77,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.6, versionCode 60206.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.2.7, versionCode 60207.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -130,12 +130,12 @@ Verlassen und nach Inaktivität.
 
 ## Prüfstatus dieses Quellcode-ZIP
 
-Die Version 6.2.6 basiert auf dem vollständigen Quellcode 6.2.5. Lokal wurden
-58 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
+Die Version 6.2.7 basiert auf dem vollständigen Quellcode 6.2.6. Lokal wurden
+62 automatisierte Tests erfolgreich ausgeführt (einschließlich Java/WebCrypto-
 Kompatibilität, exakter Domain-Zuordnung, verschlüsselter Migration und
 Schutz vor veralteten Speichervorgängen). Der vollständige Android-Build,
-Autofill-Systemdialoge und Biometrie auf einem realen Gerät sind noch nicht
-getestet. Vor der Nutzung mit echten Zugangsdaten einen Test mit fiktiven
+die neue Tresor-Oberfläche und die Biometrie wurden in dieser Version noch nicht
+auf einem realen Gerät geprüft. Vor der Nutzung mit echten Zugangsdaten einen Test mit fiktiven
 Zugangsdaten durchführen. Keine unabhängige Sicherheitsprüfung durchgeführt.
 
 Lizenz und Drittanbieterhinweise: `LICENSE`, `THIRD_PARTY_NOTICES.md` sowie die
@@ -147,8 +147,12 @@ Beim Entfernen der Verbindung verschwindet die empfangene Liste auf dem beitrete
 
 ### Tresor-Menü (6.2.5)
 
-Nach dem Entsperren: ⋮ oben rechts → Automatisch ausfüllen oder Tresor-Sicherung. Die Bereiche öffnen sich oberhalb der Zugänge; bei Sperre werden Menü und Einstellungen ausgeblendet. Autofill bleibt als Android-Dienst unabhängig von der Oberfläche aktiv. Nur bei einem noch nicht eingerichteten Tresor steht der verschlüsselte Import zur Ersteinrichtung zur Verfügung. Beim Dateiauswahldialog kann der Tresor automatisch sperren; die ausgewählte verschlüsselte Sicherung kann nach erneuter Anmeldung geprüft werden.
+Nach dem Entsperren: ⋮ oben rechts → Automatisch ausfüllen oder Tresor-Sicherung. Ab 6.2.7 öffnen sich die Bereiche als Pop-ups; bei Sperre werden Menü und Einstellungen ausgeblendet. Autofill bleibt als Android-Dienst unabhängig von der Oberfläche aktiv. Nur bei einem noch nicht eingerichteten Tresor steht der verschlüsselte Import zur Ersteinrichtung zur Verfügung. Beim Dateiauswahldialog kann der Tresor automatisch sperren; die ausgewählte verschlüsselte Sicherung kann nach erneuter Anmeldung geprüft werden.
 
 ### Katalog-Plus (6.2.6)
 
 Beim Übernehmen eines unbekannten Einkaufslistenprodukts erscheint nur das Pluszeichen. Die farbliche Markierung, die Übernahme und die übrigen Aktionen bleiben unverändert.
+
+### Tresor-Oberfläche (6.2.7)
+
+Kompakte Zugangskarten mit Suche nach Name, Webseite, Benutzername und verknüpfter Karte. Antippen öffnet die Details mit maskiertem Passwort, Kopieren und Webseitenaufruf. Das seitliche ⋮ bietet Zugang ansehen, Webseite öffnen (falls vorhanden), Bearbeiten und Löschen. Das globale ⋮ öffnet Profil / Fingerabdruck, Autofill, Tresor-Sicherung und Jetzt sperren. Alle Dialoge schließen beim Sperren. Kein neuer Browser und keine Änderung am nativen Autofill.

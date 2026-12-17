@@ -1,4 +1,4 @@
-# ShopiBag 6.2.6 – Automatisches Ausfüllen
+# ShopiBag 6.2.7 – Automatisches Ausfüllen
 
 ## Einrichten
 
@@ -10,7 +10,7 @@
    Android-Systemauswahl bestätigen. Alternativ Android-Einstellungen → Passwörter /
    automatisch ausfüllen → bevorzugter Dienst. Android 9+ und ein Gerät mit Autofill-Unterstützung. Nach der einmaligen
    Auswahl erscheint „Autofill aktiv“; keine weitere Aktivierung in der App nötig.
-4. Optional **Fingerabdruck einrichten / verwalten** wählen, Master-Passwort eingeben,
+4. Optional im Tresor-Menü **Profil / Fingerabdruck** → **Fingerabdruck einrichten / verwalten** wählen, Master-Passwort eingeben,
    dann den Android-Biometrie-Dialog bestätigen. Nur starke Biometrie (z.B. Fingerabdruck
    bei geeignetem Sensor), kein unsicherer eigener PIN-Ersatz. Master-Passwort bleibt verfügbar. Danach erscheint am gesperrten Tresor direkt
    „Mit Fingerabdruck entsperren“. Dieselbe Einrichtung gilt für Tresor und Autofill.
@@ -124,4 +124,4 @@ dem Nutzergerät und die Wirkung dieses Fixes sind erst mit einem Gerätetest be
 
 ## Tresor-Menü ab 6.2.5
 
-Autofill-Einstellungen, Biometrieverwaltung, Diagnose und Sicherung befinden sich im entsperrten Tresor unter ⋮ oben rechts. Das Sperren schließt die Menüs, deaktiviert aber nicht den Android-Autofill-Dienst. Ein bestehender Tresor kann nur nach Entsperrung exportiert oder um importierte Einträge ergänzt werden. Ohne bestehenden Tresor ist der verschlüsselte Wiederherstellungsimport weiterhin möglich.
+Autofill-Einstellungen, Diagnose und Sicherung befinden sich im entsperrten Tresor unter ⋮ oben rechts. Ab 6.2.7 ist die Biometrieverwaltung ein eigener Punkt „Profil / Fingerabdruck“; alle Bereiche öffnen als Pop-up. „Jetzt sperren“ befindet sich ebenfalls dort. Das Sperren schließt die Menüs, deaktiviert aber nicht den Android-Autofill-Dienst. Ein bestehender Tresor kann nur nach Entsperrung exportiert oder um importierte Einträge ergänzt werden. Ohne bestehenden Tresor ist der verschlüsselte Wiederherstellungsimport weiterhin möglich.
