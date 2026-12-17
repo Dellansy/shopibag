@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('download/index.html','utf8');
+assert.match(html, /href="\.\/ShopiBag\.apk" download>Android-App herunterladen<\/a>/);
+assert(!/serviceWorker|manifest\.webmanifest|beforeinstallprompt/.test(html));
+const index=fs.readFileSync('public/index.html','utf8');
+assert(!/drive-config\.js|src="\.\/drive\.js"|rel="manifest"/.test(index));
+assert(index.includes('bluetooth.js'));
+assert(!fs.existsSync('public/sw.js'));
+assert(!fs.existsSync('src/drive.js'));
+console.log('PASS: APK download, no PWA or Drive bootstrap');
