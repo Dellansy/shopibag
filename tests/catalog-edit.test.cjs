@@ -1,0 +1,28 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
+function setup(){
+ let hooks=[],i=0,effects=[],stored={},nav,bridge,changes=0,confirmDelete=true;
+ const R={createElement:(type,props,...children)=>({type,props:props||{},children}),Fragment:'fragment',useState(v){let pos=i++;if(!(pos in hooks))hooks[pos]=typeof v==='function'?v():v;return [hooks[pos],x=>{hooks[pos]=typeof x==='function'?x(hooks[pos]):x;}];},useRef(v){let pos=i++;if(!(pos in hooks))hooks[pos]={current:v};return hooks[pos];},useEffect(fn,deps){const pos=i++;const old=hooks[pos];if(!old||!deps||!old.deps||deps.some((d,j)=>!Object.is(d,old.deps[j]))||deps.length!==old.deps.length){const entry={deps,cleanup:null};hooks[pos]=entry;effects.push(()=>{old?.cleanup?.();entry.cleanup=fn();});}}};
+ const ctx={URL,React:R,window:{},localStorage:{getItem:k=>stored[k]||null,setItem:(k,v)=>stored[k]=v},crypto:require('node:crypto').webcrypto,console,setTimeout,clearTimeout,navigator:{},confirm:()=>confirmDelete,prompt:()=>null};ctx.window.ShopiAutoSync={attach:s=>{bridge=s;},changed(){changes++;},isShared(){return true;}};for(const f of ['catalog','shopping-model','shopping'])vm.runInNewContext(fs.readFileSync('src/'+f+'.js','utf8'),ctx);
+ let root;const flat=x=>Array.isArray(x)?x.flatMap(flat):x&&typeof x==='object'?[x,...flat(x.children)]:[];const txt=x=>Array.isArray(x)?x.map(txt).join(''):typeof x==='string'?x:x&&typeof x==='object'?txt(x.children):'';
+ function render(){i=0;root=ctx.window.ShopiShopping({onNavigation:(depth,close,view)=>{nav={depth,close,view};}});effects.splice(0).forEach(f=>f());}
+ function find(label){return flat(root).find(n=>n.props['aria-label']===label);}
+ function button(label){return flat(root).find(n=>n.type==='button'&&txt(n)===label);}
+ function click(label){const n=find(label)||button(label);assert(n,label);n.props.onClick({detail:0});render();}
+ function input(label,value){assert(find(label),label);find(label).props.onChange({target:{value}});render();}
+ function submit(){const n=flat(find('Katalogprodukt bearbeiten')).find(n=>n.type==='form');assert(n);n.props.onSubmit({preventDefault(){}});render();}
+ function edit(name){click(name+' im Katalog bearbeiten');assert(find('Katalogprodukt bearbeiten'));}
+ function data(){return JSON.parse(stored['shopibag-shopping-v1']);}
+ render();return {render,find,button,click,input,submit,edit,data,flat,txt,get root(){return root;},get nav(){return nav;},get bridge(){return bridge;},get changes(){return changes;},setConfirm:v=>{confirmDelete=v;},model:ctx.window.ShopiShoppingModel};
+}
+function seed(t){let l=t.model.make('Gemeinsam');l=t.model.add(l,{name:'Butter',category:'Kühlregal',icon:'1f9c8'},'phone1');const id=l.items[0].id;l=t.model.change(l,id,{quantity:'2 Stück',note:'ungesalzen',completed:true},'phone1');t.bridge.apply(l);t.render();return {l,id};}
+function catalog(t){t.click('Produktkatalog öffnen');t.click('Bearbeiten');}
+test('edit built-in product metadata, preserve list identity and shopping state, transmit changes',()=>{
+ const t=setup(),{l,id}=seed(t);const original=t.data().products.find(p=>p.name==='Butter');const count=t.data().products.length;catalog(t);t.input('Produkt suchen','Butter');t.edit('Butter');assert.equal(t.nav.depth,2);assert.equal(t.find('Produktname').props.value,'Butter');assert.equal(t.find('Produktkategorie').props.value,original.category);
+ t.input('Produktname','Bio-Weidebutter');t.input('Produktkategorie','Hofladen');const symbol=t.flat(t.find('Katalogprodukt bearbeiten')).find(n=>n.type==='button'&&t.flat(n).some(m=>m.type==='img'&&m.props.src.endsWith('1f36f.svg')));assert(symbol);symbol.props.onClick();t.render();const changes=t.changes;t.submit();assert(!t.find('Katalogprodukt bearbeiten'));assert(t.find('Bio-Weidebutter im Katalog bearbeiten'));assert(t.changes>changes);assert.equal(t.data().products.length,count);const product=t.data().products.find(p=>p.id===original.id);assert.equal(product.name,'Bio-Weidebutter');assert.equal(product.category,'Hofladen');assert.equal(product.icon,'1f36f');assert.equal(product.customized,true);const sent=t.bridge.find(l.id),merged=t.model.merge(l,sent),item=merged.items.find(i=>i.id===id);assert.equal(item.name,'Bio-Weidebutter');assert.equal(item.category,'Hofladen');assert.equal(item.icon,'1f36f');assert.equal(item.quantity,'2 Stück');assert.equal(item.note,'ungesalzen');assert.equal(item.completed,true);assert.equal(item.deleted,false);assert.equal(merged.items.length,1);
+});
+test('cancel/back and reject duplicate names without mutation',()=>{
+ const t=setup();seed(t);catalog(t);t.edit('Butter');const before=JSON.stringify(t.data());t.input('Produktname','Eier');t.submit();assert(t.find('Katalogprodukt bearbeiten'));assert(t.txt(t.root).includes('bereits im Katalog vorhanden'));assert.equal(JSON.stringify(t.data()),before);t.nav.close(1);t.render();assert.equal(t.nav.view,'catalog');assert.equal(t.nav.depth,1);assert(!t.find('Katalogprodukt bearbeiten'));assert.equal(JSON.stringify(t.data()),before);t.edit('Butter');t.input('Produktkategorie','Neu');t.click('Abbrechen');assert.equal(JSON.stringify(t.data()),before);
+});
+test('delete is explicitly confirmed and never deletes shopping-list rows',()=>{
+ const t=setup(),{l,id}=seed(t);catalog(t);t.edit('Butter');t.setConfirm(false);t.click('Aus Katalog löschen');assert(t.find('Katalogprodukt bearbeiten'));assert(t.data().products.some(p=>p.name==='Butter'));t.setConfirm(true);t.click('Aus Katalog löschen');assert(!t.find('Katalogprodukt bearbeiten'));assert(!t.data().products.some(p=>p.name==='Butter'));assert.equal(t.bridge.find(l.id).items.find(i=>i.id===id).deleted,false);
+});

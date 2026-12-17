@@ -1,4 +1,4 @@
-# 🐝 ShopiBag 6.1.1
+# 🐝 ShopiBag 6.1.5
 
 **Kleine Biene. Große Ordnung.**
 
@@ -11,8 +11,16 @@ Cloud-Datenbank. GitHub Pages dient ausschließlich als APK-Downloadseite.
 
 ## Funktionen
 
+- Katalogbearbeitung: bestehende Produkte antippen, Name, Kategorie und Symbol ändern oder nach Bestätigung aus dem Katalog löschen. Änderungen werden an gleichnamigen aktiven Listeneinträgen übernommen; Vorlagen bleiben unverändert.
+
+- Produktkatalog mit durchgehendem Seitenscrollen, fixierter Suche und jederzeit erreichbarem Auswahl-Button.
+
 - Einkaufslisten, 409 Katalogprodukte und 97 lokal enthaltene SVG-Produkticons,
   Vorlagen, Suche, Filter, Mengen, Notizen und Abhaken.
+- Übertragene Produktkategorie und Symbol sind direkt in der Einkaufsliste
+  sichtbar. Per langem Drücken lassen sich die Listendaten in den lokalen
+  Produktkatalog übernehmen oder ein vorhandener Katalogeintrag aktualisieren.
+  Änderungen am Katalog und anderen Listen bleiben ansonsten lokal.
 - Kundenkarten, Coupons, Gutscheine, Bilder, QR-Codes, Kategorien, Favoriten,
   Mehrfachauswahl und Kartenexport/-import.
 - Separater Passwort-Tresor mit Master-Passwort, verschlüsselter Speicherung,
@@ -62,7 +70,7 @@ und nicht Teil dieses ZIP. npm und Gradle beziehen ihre Abhängigkeiten beim Bui
    Der Workflow baut und signiert die Release-APK und veröffentlicht
    `ShopiBag.apk` plus Downloadseite unter https://dellansy.github.io/shopibag/ .
 
-Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.1.1, versionCode 60101.
+Die Paket-ID `de.shopibag.app` bleibt gleich. Version 6.1.5, versionCode 60105.
 Die vier bestehenden GitHub Actions Repository Secrets bleiben unverändert:
 `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Den vorhandenen privaten Signaturschlüssel behalten;
@@ -108,8 +116,10 @@ beim Zurückgehen erhalten bleiben, sofern der Dienst aktiv ist.
 
 Die ursprünglichen App-Quellen und Produktgrafiken wurden aus einem früheren
 GitHub-Pages-Build der Version 5.4 wiederhergestellt und mit den Android-Updates
-6.0, 6.1 und 6.1.1 direkt zusammengeführt. Die aktiven Regressionstests sind
-integriert und wurden lokal ausgeführt: 29 bestanden, 0 fehlgeschlagen. Die
+6.0, 6.1, 6.1.1 und 6.1.2 direkt zusammengeführt. Die aktiven Regressionstests sind
+integriert und wurden lokal ausgeführt: 30 bestanden, 0 fehlgeschlagen. Die
+Produktdaten-Übernahme wurde zusätzlich in der UI mit simuliertem Bluetooth-
+Empfang, abweichendem lokalem Katalog und nachträglichen Änderungen geprüft. Die
 historische Google-Drive-Integration und ihre spezifischen Integrationstests
 sind nicht mehr enthalten. Alle aktuellen UI-, Karten-, Listen-, Modell-,
 Tresor- und Navigationsprüfungen bleiben aktiv. Die Android-APK dieses Stands

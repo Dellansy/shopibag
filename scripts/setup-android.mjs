@@ -13,6 +13,6 @@ if(!m.includes('android.permission.CAMERA'))m=m.replace('</manifest>','    <uses
 if(!m.includes('android:name=".ShopiSyncService"'))m=m.replace('</application>','    <service android:name=".ShopiSyncService" android:exported="false" android:foregroundServiceType="connectedDevice" android:stopWithTask="false" />\n</application>');
  m=m.replace(/android:allowBackup="true"/,'android:allowBackup="false"');
  if(!m.includes('android:enableOnBackInvokedCallback'))m=m.replace('<application','<application android:enableOnBackInvokedCallback="true"');fs.writeFileSync(manifest,m);
-const gradle='android/app/build.gradle';let g=fs.readFileSync(gradle,'utf8');g=g.replace(/\bversionCode\s+\d+/,'versionCode 60101').replace(/\bversionName\s+"[^"]*"/,'versionName "6.1.1"');fs.writeFileSync(gradle,g);
+const gradle='android/app/build.gradle';let g=fs.readFileSync(gradle,'utf8');g=g.replace(/\bversionCode\s+\d+/,'versionCode 60105').replace(/\bversionName\s+"[^"]*"/,'versionName "6.1.5"');fs.writeFileSync(gradle,g);
 const res='android/app/src/main/res';for(const dir of fs.readdirSync(res).filter(n=>n.startsWith('mipmap-'))){const d=path.join(res,dir);for(const n of fs.readdirSync(d).filter(n=>/^ic_launcher(?:_round)?\.(?:png|webp|xml)$/.test(n)))fs.rmSync(path.join(d,n));}const iconDir=path.join(res,'mipmap-xxxhdpi');fs.mkdirSync(iconDir,{recursive:true});for(const name of ['ic_launcher.png','ic_launcher_round.png'])fs.copyFileSync('public/icon-192.png',path.join(iconDir,name));
 call(['cap','sync','android']);

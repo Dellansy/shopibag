@@ -1,7 +1,7 @@
-# ShopiBag 6.1.1 – automatischer Bluetooth-Abgleich
+# ShopiBag 6.1.5 – automatischer Bluetooth-Abgleich
 
 ## Einmalige Einrichtung auf beiden Android-Handys
-1. Beide Handys in Android-Bluetooth-Einstellungen koppeln. Beide müssen ShopiBag 6.1 oder 6.1.1 installiert haben (6.0 benutzt ein anderes Protokoll).
+1. Beide Handys in Android-Bluetooth-Einstellungen koppeln. Beide müssen ShopiBag 6.1, 6.1.1, 6.1.2, 6.1.3, 6.1.4 oder 6.1.5 installiert haben (6.0 benutzt ein anderes Protokoll).
 2. Auf Handy A: Einkauf → gewünschte Liste → Drei-Punkte-Menü → Bluetooth → gekoppelte Geräte anzeigen → Handy B auswählen → „Meine aktuelle Liste bereitstellen“ → automatische Synchronisation aktivieren.
 3. Auf Handy B: Einkauf → Bluetooth → Handy A auswählen → „Mit gemeinsamer Liste verbinden“ → automatische Synchronisation aktivieren. Geräte in der Nähe und Benachrichtigungen erlauben. Die freigegebene Liste erscheint automatisch. Eine eventuell vorher vorhandene eigenständige Liste bleibt separat erhalten.
 4. Beide bearbeiten dieselbe gemeinsame Liste. Es gibt keine Sende-/Empfangsbuttons. Die einmalige Rollenwahl verhindert, dass beide Geräte gleichzeitig eine Verbindung öffnen. Beide können danach Änderungen schreiben.
@@ -14,10 +14,14 @@
 - Zusammenführung: pro Produkt gewinnt der neuere Änderungszeitpunkt, dann Akteur, dann deterministische Feld-Reihenfolge. Unterschiedliche Geräteuhren können Konflikte beeinflussen. Die Listenbezeichnung des bereitstellenden Geräts ist maßgeblich. Bei erster Verbindung wird die Liste übernommen, nicht anhand des Namens mit einer anderen Liste vermischt.
 
 ## Build/Update
-Der Workflow baut direkt aus dem vollständigen Projekt in diesem Repository, ohne einen älteren Commit oder Upgrade-Patches zu benötigen. Version 6.1.1 / versionCode 60101 / unverändert de.shopibag.app. Vorhandene GitHub-Secrets und der bisherige Signaturschlüssel bleiben unverändert; eine release-signierte 6.0 kann damit aktualisiert werden. Test-APK ist debug-signiert und kann nicht über ein anders signiertes Release installiert werden. Vor dem Test alle Daten sichern. Erst nach erfolgreichem Build und Test auf zwei Handys mit publish veröffentlichen. Die Webseite bleibt die direkte Downloadseite.
+Der Workflow baut direkt aus dem vollständigen Projekt in diesem Repository, ohne einen älteren Commit oder Upgrade-Patches zu benötigen. Version 6.1.5 / versionCode 60105 / unverändert de.shopibag.app. Vorhandene GitHub-Secrets und der bisherige Signaturschlüssel bleiben unverändert; eine release-signierte 6.0 kann damit aktualisiert werden. Test-APK ist debug-signiert und kann nicht über ein anders signiertes Release installiert werden. Vor dem Test alle Daten sichern. Erst nach erfolgreichem Build und Test auf zwei Handys mit publish veröffentlichen. Die Webseite bleibt die direkte Downloadseite.
 
 ## Abnahme vor Veröffentlichung
 - Gleiche Liste auf beiden Geräten, ändern/hinzufügen/abhaken/löschen, gleichzeitig unterschiedliche Produkte ändern, Verbindung trennen und wieder verbinden.
 - Beide Displays aus, App minimiert, eine Seite außerhalb Reichweite, anschließend erneut in Reichweite. Prüfen, ob Aktualisierungen beim Öffnen angezeigt werden. Benachrichtigung pausieren, prüfen, dass keine weiteren Änderungen übertragen werden. Berechtigung verweigern/widerrufen. Samsung und Xiaomi testen; Akkubeschränkungen prüfen.
 - Bestehende Karten, Favoriten, Tresor, Produktkatalog, Vorlagen und Sicherungen prüfen. Release-Update mit bisherigem Schlüssel testen.
 - JavaScript-Tests prüfen die Liste/Validierung/Zusammenführung, nicht die tatsächlichen Bluetooth-Radios oder Android-Dienst-Lebenszyklen.
+
+## Produktdaten ab Version 6.1.2
+
+Die Kategorie und das Symbol eines Listeneintrags werden bereits mit der Liste übertragen. Die Einkaufsliste zeigt nun die empfangene Kategorie auch dann an, wenn ein gleichnamiges Produkt im eigenen Katalog anders einsortiert ist. Produkt lange drücken und über das Katalog-Symbol hinzufügen bzw. aktualisieren. Kategorie und Symbol sind vorausgefüllt; erst das ausdrückliche Speichern ändert den eigenen Katalog. Änderungen an Kategorie und Symbol im Dialog werden auch an der gemeinsamen Liste gespeichert und anschließend abgeglichen. Der restliche Produktkatalog wird nicht übertragen.

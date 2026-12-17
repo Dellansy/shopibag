@@ -1,6 +1,6 @@
 {
   "name": "shopibag",
-  "version": "6.1.1",
+  "version": "6.1.5",
   "private": true,
   "description": "Digitale Einkaufstasche, Einkaufslisten und Passwort-Tresor als Android-App",
   "scripts": {
